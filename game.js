@@ -2,7 +2,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 const A = window.ART;
-const TAU = Math.PI * 2, MAP = 9000, K = 0.62, S = 0.25;
+const TAU = Math.PI * 2, MAP = 9000, K = 0.62, S = 0.23;
 const R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 const hyp = Math.hypot, ang = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -55,13 +55,14 @@ const BOT_NAMES = ['なっつ', 'ProGamer', 'まほうしょうじょ', 'ぽん�
 /* ---------- 画面（小さなバッファに描いて拡大する） ---------- */
 const cv = $('cv'), ctx = cv.getContext('2d'), game = $('game');
 const buf = A.mk(16, 16); let bx = buf.getContext('2d');
-let VW, VH, dpr, PX = 2, BW = 0, BH = 0, rotOk = false;
+let VW, VH, dpr, PX = 2, NPX = 2, BW = 0, BH = 0, rotOk = false;
 function resize() {
-  dpr = Math.min(2, devicePixelRatio || 1); VW = innerWidth; VH = innerHeight;
+  dpr = Math.min(3, devicePixelRatio || 1); VW = innerWidth; VH = innerHeight;
   cv.width = Math.round(VW * dpr); cv.height = Math.round(VH * dpr);
-  PX = Math.max(2, Math.round(VH / 210));
-  BW = Math.ceil(VW / PX); BH = Math.ceil(VH / PX); buf.width = BW; buf.height = BH; bx = buf.getContext('2d'); bx.imageSmoothingEnabled = false;
-  document.documentElement.style.setProperty('--p', (VH >= 600 ? 3 : 2) + 'px');
+  // 1ドット＝デバイスの整数ピクセル。縦におよそ290ドット見える遠めのカメラ
+  NPX = Math.max(2, Math.round(VH * dpr / 290)); PX = NPX / dpr;
+  BW = Math.ceil(VW * dpr / NPX); BH = Math.ceil(VH * dpr / NPX); buf.width = BW; buf.height = BH; bx = buf.getContext('2d'); bx.imageSmoothingEnabled = false;
+  document.documentElement.style.setProperty('--p', (VH >= 700 ? 3 : 2) + 'px'); document.documentElement.classList.toggle('short', VH < 520);
   $('rot').hidden = !(matchMedia('(pointer:coarse)').matches && VH > VW && !rotOk);
 }
 addEventListener('resize', resize); resize();
@@ -637,10 +638,10 @@ function draw() {
     if (f.k === 'txt') OV.push({k:'dmg', x:X(f.x), y:Y(f.y, f.z), s:f.s, col:f.col, big:f.big, a:Math.min(1, f.life * 3)});
   }
   // スティック表示
-  for (const id in sticks) { const s = sticks[id], cx = s.ox / PX, cy = s.oy / PX; pixRing(cx, cy, 28, 'rgba(255,255,255,.55)', 1, 2); pixDisc(cx + s.dx / PX, cy + s.dy / PX, 11, s.side === 'L' ? 'rgba(255,255,255,.6)' : 'rgba(255,110,80,.75)', 1); }
+  for (const id in sticks) { const s = sticks[id], cx = s.ox / PX, cy = s.oy / PX; pixRing(cx, cy, Math.round(42 / PX), 'rgba(255,255,255,.55)', 1, 2); pixDisc(cx + s.dx / PX, cy + s.dy / PX, Math.round(17 / PX), s.side === 'L' ? 'rgba(255,255,255,.6)' : 'rgba(255,110,80,.75)', 1); }
   // 拡大して表示
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(buf, 0, 0, BW * PX * dpr, BH * PX * dpr);
+  ctx.drawImage(buf, 0, 0, BW * NPX, BH * NPX);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (me.alive && me.hp / maxHp(me) < .3) { const g = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * .3, VW / 2, VH / 2, Math.max(VW, VH) * .7); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, 'rgba(255,0,0,.3)'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH); }
   drawOverlay();
@@ -652,7 +653,7 @@ function outlined(s, x, y, col, size) {
 }
 function drawOverlay() {
   ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-  const fs = PX >= 3 ? 15 : 12;
+  const fs = VH < 520 ? 10 : 12;
   for (const o of OV) {
     const x = Math.round(o.x * PX), y = Math.round(o.y * PX);
     if (o.k === 'plate') { const p = o.p; ctx.font = `${fs}px ${FONT}`; const lv = 'Lv' + p.lv, wl = ctx.measureText(lv).width, wn = ctx.measureText(p.name).width, x0 = x - (wl + 4 + wn) / 2; ctx.textAlign = 'left'; outlined(lv, x0, y, p.cls === 'knight' ? '#8fb0ff' : CLS[p.cls].col, fs); outlined(p.name, x0 + wl + 4, y, p === me ? '#ffcf4a' : '#ffffff', fs); ctx.textAlign = 'center'; }

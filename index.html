@@ -111,7 +111,7 @@ img{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .mmw{padding:calc(var(--p)*3);position:relative}
 #mm{width:100%;aspect-ratio:1;display:block;image-rendering:pixelated;box-shadow:0 0 0 var(--p) var(--ol)}
 .mmw .n{position:absolute;top:calc(var(--p)*4);left:50%;transform:translateX(-50%);font-size:calc(var(--p)*5);background:var(--ol);padding:0 var(--p);line-height:1.2}
-@media (max-height:520px){#right{width:calc(var(--p)*76)}#lb li:nth-child(n+5):not(.me){display:none}.mmw{width:calc(var(--p)*54);align-self:flex-end}}
+
 </style>
 <div id="right">
   <div id="lb" class="pf op"><h3><img class="pi" data-ic="trophy" alt="">ランキング<span id="online">0</span></h3><ol id="lbl"></ol></div>
@@ -157,6 +157,52 @@ img{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 #hint.off{opacity:0}
 @media (hover:hover) and (pointer:fine){#hint .sp{display:none}}
 @media (pointer:coarse){#hint .pc{display:none}}
+</style>
+
+<style>
+/* スマホ横持ち（低い画面）：UIを小さく、端に寄せて重ねない */
+.short #me{width:calc(var(--p)*92);padding:calc(var(--p)*3);grid-template-columns:calc(var(--p)*14) 1fr;gap:calc(var(--p)*2) calc(var(--p)*3);left:calc(4px + var(--sl));top:calc(4px + var(--st))}
+.short .port{width:calc(var(--p)*14);height:calc(var(--p)*14)}
+.short .port img{width:calc(var(--p)*12);height:calc(var(--p)*12);left:var(--p);top:calc(var(--p)*2)}
+.short .top{font-size:calc(var(--p)*5)}
+.short .bar{height:calc(var(--p)*5)}.short #xpBar{height:calc(var(--p)*3)}
+.short #hpBar i{background:linear-gradient(#b8ffbe 0 var(--p),#4fd86a var(--p) calc(var(--p)*2),#2a9a44 calc(var(--p)*2))}
+.short #hpT{font-size:calc(var(--p)*4);line-height:calc(var(--p)*5)}
+.short .slots{gap:calc(var(--p)*2)}
+.short .slot{width:calc(var(--p)*18);height:calc(var(--p)*10)}.short .slot img{width:calc(var(--p)*15)}
+.short .slot.sm{width:calc(var(--p)*10)}.short .slot.sm img{width:calc(var(--p)*7)}
+.short .wt b{font-size:calc(var(--p)*4.5)}.short .wt small{display:none}.short .wt .st{font-size:calc(var(--p)*4)}
+.short .at,.short .foot{display:none}
+.short .ab img{width:calc(var(--p)*8);height:calc(var(--p)*8)}.short .ab em{font-size:calc(var(--p)*2.5);bottom:calc(var(--p)*-2)}
+.short .abil{gap:var(--p) calc(var(--p)*1.5)}
+.short #feed{top:calc(8px + var(--st) + var(--meh,110px));left:calc(4px + var(--sl));gap:0}
+.short #feed div{font-size:calc(var(--p)*4.5);padding:0 calc(var(--p)*3) 0 calc(var(--p)*2)}
+.short #feed div:nth-child(n+3){display:none}
+.short #right{flex-direction:row;align-items:flex-start;width:auto;right:calc(4px + var(--sr));top:calc(4px + var(--st));gap:var(--p)}
+.short #lb{width:calc(var(--p)*66);padding:calc(var(--p)*2) calc(var(--p)*3)}
+.short #lb h3{font-size:calc(var(--p)*4.5);margin-bottom:var(--p);padding-bottom:var(--p)}
+.short #lb li{font-size:calc(var(--p)*4.5);line-height:calc(var(--p)*7);grid-template-columns:calc(var(--p)*7) 1fr auto}
+.short #lb li:nth-child(n+4):not(.me){display:none}
+.short #lb .pi{width:calc(var(--p)*5);height:calc(var(--p)*5)}
+.short .mmw{width:calc(var(--p)*44);padding:calc(var(--p)*2)}
+.short .mmw .n{font-size:calc(var(--p)*3.5);top:calc(var(--p)*2)}
+.short .btns{width:calc(var(--p)*66);height:calc(var(--p)*48);right:calc(10px + var(--sr));bottom:calc(10px + var(--sb))}
+.short #bSkill{width:calc(var(--p)*30);height:calc(var(--p)*30);bottom:calc(var(--p)*6)}
+.short #bSkill img{width:calc(var(--p)*11);height:calc(var(--p)*11)}
+.short #bDash{width:calc(var(--p)*21);height:calc(var(--p)*21);right:calc(var(--p)*36);bottom:calc(var(--p)*2)}
+.short #bDash img{width:calc(var(--p)*9);height:calc(var(--p)*9)}
+.short .lab{font-size:calc(var(--p)*4)}
+.short .lab.s{right:calc(var(--p)*15)}.short .lab.d{right:calc(var(--p)*46.5);bottom:calc(var(--p)*-4)}
+.short .btn .sec{font-size:calc(var(--p)*7)}
+.short #hint{display:none}
+.short #lvl{top:auto;bottom:calc(8px + var(--sb))}
+.short #lvl .row{gap:var(--p)}
+.short #lvl button{width:calc(var(--p)*46);padding:calc(var(--p)*2)}
+.short #lvl img{width:calc(var(--p)*11);height:calc(var(--p)*11)}
+.short #lvl b{font-size:calc(var(--p)*4.5)}.short #lvl small{display:none}
+.short #lvl .tag{font-size:calc(var(--p)*5.5)}
+.short #lvl .nw,.short #lvl .lvt{font-size:calc(var(--p)*3.5);top:var(--p);right:var(--p)}
+.short #msg{top:30%}.short #msg .t{font-size:calc(var(--p)*10)}.short #msg .s{font-size:calc(var(--p)*4.5)}
 </style>
 <div id="lvl" hidden></div>
 <div id="msg"><div class="t" id="msgT"></div><div class="s" id="msgS"></div></div>
