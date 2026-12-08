@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>マジガン.io</title>
+<meta name="claude:search" content="マジガン.ioは、斜め見下ろし視点で遊ぶ.io風の対戦アクションゲーム。炎の魔法使い、雷の賢者、ガンナー、剣士から職業を選び、広いマップで建物の宝箱やタンスから武器や防具を集め、モンスターやドラゴンを倒して経験値を稼ぎ、アビリティを解放する。倒されると最初からやり直しで、右端にスコアランキングとミニマップが表示される。スマホ横持ちのツインスティック操作とPCのキーボード・マウスに対応し、PWAとしてインストールできる。">
+<meta name="theme-color" content="#1d1b26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="マジガン">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 夜更かしの.ioゲーム。にぎやかで速い
+   IDEA: 魔法と銃が混ざった、ジオラマの戦場を斜め上からのぞく
+   PICTURE: 画面全体が戦場。UIは炭色のパネルで縁に寄せる
+   COLOUR/TYPE: 草の緑、炭色、魔法の紫、トマト赤、レモン黄／Dela Gothic One + M PLUS Rounded
+   LAYOUT: 左上に自分、右端にランキングとミニマップ、下に操作ボタン */
+:root{color-scheme:dark;--box:#1d1b26;--red:#ff5a36;--yel:#ffd23f;--vio:#a874ff;--ink:#f4efe6;--mut:#b5afbf;--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#2d5a22;color:var(--ink);font:15px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+h1,h2,.disp{font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif;font-weight:400;line-height:1.05}
+button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#game{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pane{background:rgba(29,27,38,.84);border-radius:12px;padding:7px 10px;box-shadow:0 3px 0 rgba(0,0,0,.3);font-weight:800;font-size:12px}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="cv"></canvas>
+
+<style>
+#me{position:absolute;left:calc(8px + var(--sl));top:calc(8px + var(--st));width:clamp(180px,24vw,250px);pointer-events:none}
+.row{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+.bar{height:11px;border-radius:6px;background:#463f52;overflow:hidden;margin:3px 0 4px;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:#4be36b;border-radius:6px;transition:width .15s}
+.bar.xp{height:6px}.bar.xp i{background:var(--yel)}
+.abil{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.abil span{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;color:#1d1b26;position:relative}
+.abil span em{position:absolute;right:-3px;bottom:-4px;font-style:normal;font-size:9px;background:#fff;border-radius:5px;padding:0 3px;line-height:12px}
+#feed{position:absolute;left:calc(8px + var(--sl));top:calc(8px + var(--st) + 128px);display:flex;flex-direction:column;gap:3px;pointer-events:none}
+#feed div{background:rgba(29,27,38,.7);font-size:11px;font-weight:800;padding:2px 8px;border-radius:7px;width:max-content;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<div id="me" class="pane">
+  <div class="row"><span id="cls">-</span><span id="lv">Lv 1</span></div>
+  <div class="bar"><i id="hpB"></i></div>
+  <div class="row"><span id="hpT">100/100</span><span id="arm">防具なし</span></div>
+  <div class="bar xp"><i id="xpB"></i></div>
+  <div class="row"><span id="score">スコア 0</span><span id="wep">-</span></div>
+  <div class="abil" id="abil"></div>
+</div>
+<div id="feed"></div>
+
+<style>
+#right{position:absolute;right:calc(8px + var(--sr));top:calc(8px + var(--st));width:clamp(150px,19vw,200px);display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#lb ol{margin:0;padding:0;list-style:none}
+#lb li{display:flex;gap:6px;font-size:11px;line-height:1.55;white-space:nowrap}
+#lb li span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis}
+#lb li span:last-child{font-variant-numeric:tabular-nums;color:var(--mut)}
+#lb li.me{color:var(--yel)}#lb li.me span:last-child{color:var(--yel)}
+#lb h3{margin:0 0 3px;font-size:12px;color:var(--yel);display:flex;justify-content:space-between}
+#mm{width:100%;aspect-ratio:1;border-radius:12px;border:3px solid rgba(29,27,38,.85);display:block;background:#3f7a2e}
+</style>
+<div id="right">
+  <div id="lb" class="pane"><h3><span>ランキング</span><span id="online">0人</span></h3><ol id="lbl"></ol></div>
+  <canvas id="mm" width="200" height="200"></canvas>
+</div>
+
+<style>
+#lvl{position:absolute;left:50%;top:calc(8px + var(--st));transform:translateX(-50%);display:flex;gap:6px;z-index:3}
+#lvl[hidden]{display:none}
+#lvl button{border:3px solid #1d1b26;background:#f4efe6;color:#1d1b26;border-radius:12px;padding:5px 9px;text-align:left;min-height:44px;width:clamp(96px,14vw,150px);box-shadow:0 4px 0 #1d1b26;font-size:11px;line-height:1.25}
+#lvl button b{display:block;font-size:13px}
+#lvl button i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+#lvl small{display:block;color:#5d5866}
+#lvl .tag{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:11px;font-weight:800;color:var(--yel);text-shadow:0 1px 2px #000}
+#msg{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);font-family:"Dela Gothic One",sans-serif;font-size:clamp(24px,5vw,46px);color:var(--yel);-webkit-text-stroke:2px var(--box);text-shadow:0 4px 0 var(--box);pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .3s;text-align:center}
+#msg.on{opacity:1}#msg small{display:block;font-size:.4em;color:#fff;-webkit-text-stroke:0;text-shadow:0 2px 0 var(--box)}
+.btns{position:absolute;right:calc(14px + var(--sr));bottom:calc(14px + var(--sb));display:flex;gap:12px;align-items:flex-end}
+.btn{width:74px;height:74px;border-radius:50%;border:0;font-weight:800;font-size:13px;line-height:1.15;box-shadow:0 4px 0 rgba(0,0,0,.35);touch-action:none;position:relative;overflow:hidden}
+.btn.sk{background:var(--vio);color:#fff;width:84px;height:84px}
+.btn.da{background:var(--yel);color:#1d1b26;width:64px;height:64px;margin-bottom:46px}
+.btn .cd{position:absolute;inset:auto 0 0 0;background:rgba(0,0,0,.5);height:0}
+.btn span{position:relative}
+#hint{position:absolute;left:50%;bottom:calc(10px + var(--sb));transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.7);pointer-events:none;white-space:nowrap}
+@media (hover:hover) and (pointer:fine){.btns{display:none}}
+</style>
+<div id="lvl" hidden></div>
+<div id="msg"></div>
+<div class="btns"><button class="btn da" id="bDash"><span>ダッシュ</span><i class="cd"></i></button><button class="btn sk" id="bSkill"><span id="skN">スキル</span><i class="cd"></i></button></div>
+<div id="hint">左で移動・右で狙って撃つ</div>
+
+<style>
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(18,16,24,.72);padding:calc(10px + var(--st)) calc(10px + var(--sr)) calc(10px + var(--sb)) calc(10px + var(--sl));z-index:6;overflow:auto}
+.ov[hidden]{display:none}
+.card{background:#f4efe6;color:#1d1b26;border-radius:20px;padding:18px 20px;width:min(720px,100%);border:4px solid var(--box);box-shadow:0 8px 0 var(--box)}
+.card h2{margin:0;font-size:clamp(28px,5vw,44px)}
+.card h2 b{color:var(--red);font-weight:400}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.head p{margin:0;color:#5d5866;font-size:13px}
+.nm{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+.nm input{flex:1;font:inherit;font-weight:800;font-size:16px;padding:8px 12px;border-radius:12px;border:3px solid #1d1b26;background:#fff;color:#1d1b26;min-height:44px}
+.cls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.cls button{border:3px solid #d6cfc2;background:#fff;border-radius:14px;padding:6px;text-align:center;min-height:44px;color:#1d1b26}
+.cls button[aria-pressed=true]{border-color:#1d1b26;background:var(--yel);box-shadow:0 4px 0 #1d1b26}
+.cls canvas{width:100%;height:64px;display:block}
+.cls b{display:block;font-size:13px}.cls small{display:block;font-size:11px;color:#5d5866;line-height:1.3}
+.acts{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.go{border:0;background:var(--red);color:#fff;font-family:"Dela Gothic One",sans-serif;font-size:22px;padding:10px 34px;border-radius:999px;min-height:48px;box-shadow:0 5px 0 #b43a1f}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #b43a1f}
+.sub{border:3px solid #1d1b26;background:#fff;color:#1d1b26;border-radius:999px;padding:8px 16px;font-weight:800;min-height:44px}
+.sub[hidden]{display:none}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.stats div{background:#fff;border-radius:12px;padding:6px 8px;border:2px solid #d6cfc2;font-size:12px;text-align:center}
+.stats b{display:block;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:22px}
+.keys{font-size:12px;color:#5d5866;margin-top:10px;text-align:center}
+@media (max-width:560px){.cls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-height:520px){.card{padding:10px 14px}.card h2{font-size:26px}.head{margin-bottom:6px}.nm{margin-bottom:6px}.nm input{min-height:40px;padding:5px 10px}.cls{margin-bottom:8px}.cls canvas{height:46px}.cls small{display:none}.stats{margin-bottom:6px}.stats b{font-size:17px}.keys{display:none}.go{font-size:18px;padding:8px 26px}}
+#rot{z-index:9;text-align:center}
+#rot .card{width:min(340px,100%);text-align:center}
+#rot svg{width:90px;height:90px;display:block;margin:6px auto 10px}
+</style>
+<div class="ov" id="menu"><div class="card">
+  <div class="head"><h2>マジ<b>ガン</b>.io</h2><p>魔法も銃も剣もアリ。倒されたらLv1から。</p></div>
+  <div id="deadBox" hidden>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="nm"><input id="name" maxlength="10" placeholder="名前" aria-label="名前" autocomplete="off"></div>
+  <div class="cls" id="cls2"></div>
+  <div class="acts"><button class="go" id="start">出撃</button><button class="sub" id="fs">全画面</button><button class="sub" id="inst" hidden>アプリとして追加</button></div>
+  <div class="keys">スマホ（横持ち）：左側ドラッグで移動／右側ドラッグで狙って撃つ・タップで自動照準<br>PC：WASD 移動／マウスで狙ってクリック／Q・E スキル／スペース ダッシュ／1〜3 レベルアップ選択</div>
+</div></div>
+<div class="ov" id="rot" hidden><div class="card">
+  <svg viewBox="0 0 90 90" aria-hidden="true"><rect x="28" y="12" width="34" height="62" rx="6" fill="none" stroke="#1d1b26" stroke-width="5"/><path d="M14 70 A38 38 0 0 1 20 22" fill="none" stroke="#ff5a36" stroke-width="5"/><path d="M12 28 L20 20 L26 30" fill="none" stroke="#ff5a36" stroke-width="5"/></svg>
+  <h2 style="font-size:24px;margin:0 0 6px">横向きにしてね</h2>
+  <p style="color:#5d5866;margin:0 0 12px;font-size:14px">このゲームは横持ち前提です。</p>
+  <button class="sub" id="rotOk">このまま遊ぶ</button>
+</div></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
