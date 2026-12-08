@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>マジガン.io</title>
-<meta name="claude:search" content="マジガン.ioは、斜め見下ろし視点で遊ぶ.io風の対戦アクションゲーム。炎の魔法使い、雷の賢者、ガンナー、剣士から職業を選び、広いマップで建物の宝箱やタンスから武器や防具を集め、モンスターやドラゴンを倒して経験値を稼ぎ、アビリティを解放する。倒されると最初からやり直しで、右端にスコアランキングとミニマップが表示される。スマホ横持ちのツインスティック操作とPCのキーボード・マウスに対応し、PWAとしてインストールできる。">
-<meta name="theme-color" content="#1d1b26">
+<meta name="claude:search" content="マジガン.ioは、斜め見下ろし視点で遊ぶ.io風の対戦アクションゲーム。炎の魔法使い、雷の賢者、ガンナー、剣士から職業を選び、広いマップで建物の宝箱やタンスから武器や防具を集め、モンスターやドラゴンを倒して経験値を稼ぎ、アビリティを解放する。倒されると最初からやり直しで、右端にスコアランキングとミニマップが表示される。暗いガラス調のゲームHUD、円形クールダウンのスキルボタン、ロビー風の職業選択画面。スマホ横持ちのツインスティック操作とPCのキーボード・マウスに対応し、PWAとしてインストールできる。">
+<meta name="theme-color" content="#0f0d16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,134 +14,251 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;700;800&family=Russo+One&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 夜更かしの.ioゲーム。にぎやかで速い
-   IDEA: 魔法と銃が混ざった、ジオラマの戦場を斜め上からのぞく
-   PICTURE: 画面全体が戦場。UIは炭色のパネルで縁に寄せる
-   COLOUR/TYPE: 草の緑、炭色、魔法の紫、トマト赤、レモン黄／Dela Gothic One + M PLUS Rounded
-   LAYOUT: 左上に自分、右端にランキングとミニマップ、下に操作ボタン */
-:root{color-scheme:dark;--box:#1d1b26;--red:#ff5a36;--yel:#ffd23f;--vio:#a874ff;--ink:#f4efe6;--mut:#b5afbf;--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+/* VOICE: 夜の.ioゲーム。手触りのいい、きちんと作られた対戦ゲームのHUD
+   IDEA: 魔導書の金の縁取り × 黒いガラス板。戦場はジオラマ、UIはその上に浮くガラス
+   PICTURE: 画面全体が戦場。UIは縁に寄せた半透明パネルと円形ボタン
+   COLOUR/TYPE: 墨色ガラス #0f0d16、金 #ffcf4a、魔力の紫 #9b6bff、HPの緑、危険の赤／見出し Dela Gothic One、本文 M PLUS 1p、数字 Russo One
+   LAYOUT: 左上に自分のカード、右端にランキングとミニマップ、右下にスキル円、上中央にレベルアップ */
+:root{color-scheme:dark;--glass:rgba(15,13,22,.72);--line:rgba(255,255,255,.09);--gold:#ffcf4a;--gold2:#e09a1f;--vio:#9b6bff;--red:#ff4d5e;--ink:#f3eefb;--mut:#a39bb5;--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--num:"Russo One","M PLUS 1p",sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#2d5a22;color:var(--ink);font:15px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
-h1,h2,.disp{font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif;font-weight:400;line-height:1.05}
-button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+html,body{margin:0;height:100%;background:#0f0d16;color:var(--ink);font:500 14px/1.45 "M PLUS 1p",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;color:inherit;border:0;background:none;padding:0}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ic{width:1em;height:1em;display:inline-block;vertical-align:-.14em;fill:currentColor;flex:none}
+.glass{background:linear-gradient(180deg,rgba(40,34,58,.74),var(--glass));border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #game{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-.pane{background:rgba(29,27,38,.84);border-radius:12px;padding:7px 10px;box-shadow:0 3px 0 rgba(0,0,0,.3);font-weight:800;font-size:12px}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.1 8.4 3.2 5 6.6 5c2 0 3.4 1.1 4.4 2.5h2C14 6.1 15.4 5 17.4 5c3.4 0 5.5 3.4 4.1 6.7C19.5 16.4 12 21 12 21z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></symbol>
+  <symbol id="i-skull" viewBox="0 0 24 24"><path d="M12 2C6.5 2 3 5.8 3 10.5c0 2.8 1.3 4.6 3 5.7V20h3v-2h2v2h2v-2h2v2h3v-3.8c1.7-1.1 3-2.9 3-5.7C21 5.8 17.5 2 12 2zM8.5 13a2 2 0 110-4 2 2 0 010 4zm7 0a2 2 0 110-4 2 2 0 010 4z"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 3h12v2h3v3c0 2.8-2 5-4.7 5.5A6 6 0 0113 17v2h4v3H7v-3h4v-2a6 6 0 01-3.3-3.5C5 13 3 10.8 3 8V5h3V3zm-1 4v1c0 1.4.8 2.6 2 3.2A8 8 0 016 7H5zm13 0a8 8 0 01-1 4.2c1.2-.6 2-1.8 2-3.2V7h-1z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M9 11a4 4 0 110-8 4 4 0 010 8zm7 0a3 3 0 110-6 3 3 0 010 6zM1 20c0-3.9 3.6-7 8-7s8 3.1 8 7H1zm17 0c0-2-.7-3.8-2-5.2 3.6-.5 7 1.8 7 5.2h-5z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></symbol>
+  <symbol id="i-orbit" viewBox="0 0 24 24"><path d="M12 9.5a2.5 2.5 0 110 5 2.5 2.5 0 010-5zM12 1a3 3 0 110 6 3 3 0 010-6zM3.5 15a3 3 0 110 6 3 3 0 010-6zm17 0a3 3 0 110 6 3 3 0 010-6z"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 3 3-3M9 20l3-3 3 3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-meteor" viewBox="0 0 24 24"><path d="M21 3l-8 8M17 2l-5 5M22 7l-5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/><circle cx="8" cy="16" r="5.5"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4C10 4 4 9 4 16c0 1.5.4 2.8 1 4 1-5 5-9 10-10-4 2-7 5-8 10 1 .3 2 .5 3 .5 7 0 10-7 10-16.5z"/></symbol>
+  <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4 5l7 7-7 7M12 5l7 7-7 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2l8 9h-5v11H9V11H4z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2s7 8 7 13a7 7 0 01-14 0c0-5 7-13 7-13z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1.2 4.5v5l4 2.4-1.2 2-5.2-3.1V6.5z"/></symbol>
+  <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 2h12v5l-4 5 4 5v5H6v-5l4-5-4-5z"/></symbol>
+  <symbol id="i-blink" viewBox="0 0 24 24"><path d="M12 1l2.4 8.6L23 12l-8.6 2.4L12 23l-2.4-8.6L1 12l8.6-2.4z"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></symbol>
+  <symbol id="i-bomb" viewBox="0 0 24 24"><path d="M10 2h4v3h-4zM12 6.5a8 8 0 110 16 8 8 0 010-16z"/><path d="M15 3c2-2 4 0 6-1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-sword" viewBox="0 0 24 24"><path d="M21 2v4L10 17l1.5 1.5-2 2L8 19l-3 3-2-2 3-3-1.5-1.5 2-2L8 15 19 4h2z"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><path d="M2 7h10M5 12h12M2 17h10M15 5l6 7-6 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-gun" viewBox="0 0 24 24"><path d="M2 7h20v5h-7l-1.5 3h-3L9 20H4l1.5-8H2z"/></symbol>
+  <symbol id="i-staff" viewBox="0 0 24 24"><path d="M4 22L15 11" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="17.5" cy="6.5" r="4.5"/></symbol>
+  <symbol id="i-fist" viewBox="0 0 24 24"><path d="M6 8a2 2 0 014 0V7a2 2 0 014 0v1a2 2 0 014 0v1a2 2 0 014 0v5a8 8 0 01-8 8h-2a8 8 0 01-8-8v-3a2 2 0 012-2z"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M6 10l6 6 6-6M4 21h16" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
 <div id="game">
 <canvas id="cv"></canvas>
 
 <style>
-#me{position:absolute;left:calc(8px + var(--sl));top:calc(8px + var(--st));width:clamp(180px,24vw,250px);pointer-events:none}
-.row{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
-.bar{height:11px;border-radius:6px;background:#463f52;overflow:hidden;margin:3px 0 4px;position:relative}
-.bar i{position:absolute;inset:0 auto 0 0;background:#4be36b;border-radius:6px;transition:width .15s}
-.bar.xp{height:6px}.bar.xp i{background:var(--yel)}
-.abil{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.abil span{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;color:#1d1b26;position:relative}
-.abil span em{position:absolute;right:-3px;bottom:-4px;font-style:normal;font-size:9px;background:#fff;border-radius:5px;padding:0 3px;line-height:12px}
-#feed{position:absolute;left:calc(8px + var(--sl));top:calc(8px + var(--st) + 128px);display:flex;flex-direction:column;gap:3px;pointer-events:none}
-#feed div{background:rgba(29,27,38,.7);font-size:11px;font-weight:800;padding:2px 8px;border-radius:7px;width:max-content;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#me{position:absolute;left:calc(10px + var(--sl));top:calc(10px + var(--st));width:clamp(214px,27vw,290px);padding:9px 11px 11px 9px;display:grid;grid-template-columns:58px minmax(0,1fr);gap:5px 10px;pointer-events:none}
+.port{position:relative;width:58px;height:58px;grid-row:span 2}
+.port canvas{position:absolute;inset:5px;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#3b3354,#16131f)}
+.port svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.port .lv{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);background:linear-gradient(#ffe08a,var(--gold2));color:#2a1a00;font:12px/1 var(--num);padding:3px 7px 2px;border-radius:7px;box-shadow:0 2px 0 rgba(0,0,0,.4);white-space:nowrap}
+.who{display:flex;align-items:baseline;justify-content:space-between;gap:6px;white-space:nowrap;align-self:end}
+.who b{font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.who small{color:var(--mut);font-size:11px;font-weight:700}
+.hp{position:relative;height:16px;border-radius:5px;background:#231d31;box-shadow:inset 0 1px 3px rgba(0,0,0,.6);overflow:hidden}
+.hp i{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.hp .trail{background:#fff;opacity:.55;transition:width .5s .15s}
+.hp .fill{background:linear-gradient(180deg,#7dffa6,#26b85a);transition:width .12s}
+.hp.low .fill{background:linear-gradient(180deg,#ff8a95,#d81f35)}
+.hp .seg{width:100%;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--seg,25%) - 1px),rgba(0,0,0,.4) calc(var(--seg,25%) - 1px) var(--seg,25%))}
+.hp span{position:absolute;right:6px;top:0;font:11px/16px var(--num);text-shadow:0 1px 2px #000}
+.sub{grid-column:1/-1;display:flex;align-items:center;gap:7px;margin-top:5px;font-size:12px;font-weight:700;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:8px;padding:2px 7px}
+.chip.w{flex:1;overflow:hidden}.chip.w span{overflow:hidden;text-overflow:ellipsis}
+.pips{display:inline-flex;gap:1px}.pips .ic{color:#4a4160;font-size:13px}.pips .ic.on{color:var(--c,#cfd6de)}
+.score{font:13px var(--num);color:var(--gold);display:inline-flex;gap:4px;align-items:center}
+.abil{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px 6px;margin-top:5px}
+.abil:empty{display:none}
+.ab{position:relative;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 40%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 rgba(0,0,0,.4);font-size:15px}
+.ab .ic{filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.ab em{position:absolute;left:0;right:0;bottom:-4px;display:flex;gap:1px;justify-content:center}
+.ab em i{width:4px;height:4px;border-radius:50%;background:#2a2238;box-shadow:0 0 0 1px #000}
+.ab em i.on{background:var(--gold)}
 </style>
-<div id="me" class="pane">
-  <div class="row"><span id="cls">-</span><span id="lv">Lv 1</span></div>
-  <div class="bar"><i id="hpB"></i></div>
-  <div class="row"><span id="hpT">100/100</span><span id="arm">防具なし</span></div>
-  <div class="bar xp"><i id="xpB"></i></div>
-  <div class="row"><span id="score">スコア 0</span><span id="wep">-</span></div>
+<div id="me" class="glass">
+  <div class="port"><canvas id="portC" width="96" height="96"></canvas><svg class="ring" viewBox="0 0 58 58"><defs><linearGradient id="xg"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#e09a1f"/></linearGradient></defs><circle cx="29" cy="29" r="26" fill="none" stroke="#2a2238" stroke-width="5"/><circle id="xpR" cx="29" cy="29" r="26" fill="none" stroke="url(#xg)" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"/></svg><span class="lv" id="lv">Lv1</span></div>
+  <div class="who"><b id="nm">-</b><small id="cls">-</small></div>
+  <div class="hp" id="hp"><i class="trail" id="hpTr"></i><i class="fill" id="hpB"></i><i class="seg" id="seg"></i><span id="hpT">100</span></div>
+  <div class="sub"><span class="chip w"><svg class="ic"><use id="wIc" href="#i-staff"/></svg><span id="wep">-</span></span><span class="pips" id="arm"></span><span class="score kc" style="color:#ff8a95"><svg class="ic"><use href="#i-skull"/></svg><span id="kills2">0</span></span><span class="score"><svg class="ic"><use href="#i-star"/></svg><span id="score">0</span></span></div>
   <div class="abil" id="abil"></div>
 </div>
+
+<style>
+#feed{position:absolute;left:calc(10px + var(--sl));top:calc(18px + var(--st) + var(--meh,120px));display:flex;flex-direction:column;gap:4px;pointer-events:none}
+#feed div{display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,rgba(15,13,22,.85),rgba(15,13,22,.35));border-left:3px solid var(--c,#fff);font-size:12px;font-weight:700;padding:3px 12px 3px 8px;border-radius:0 8px 8px 0;width:max-content;max-width:44vw;white-space:nowrap;animation:fin .25s ease-out}
+#feed div.mine{border-left-color:var(--gold);background:linear-gradient(90deg,rgba(110,78,10,.85),rgba(15,13,22,.35))}
+#feed b{font-weight:800;overflow:hidden;text-overflow:ellipsis}
+#feed .ic{color:var(--red)}
+@keyframes fin{from{opacity:0;transform:translateX(-12px)}}
+</style>
 <div id="feed"></div>
 
 <style>
-#right{position:absolute;right:calc(8px + var(--sr));top:calc(8px + var(--st));width:clamp(150px,19vw,200px);display:flex;flex-direction:column;gap:6px;pointer-events:none}
-#lb ol{margin:0;padding:0;list-style:none}
-#lb li{display:flex;gap:6px;font-size:11px;line-height:1.55;white-space:nowrap}
-#lb li span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis}
-#lb li span:last-child{font-variant-numeric:tabular-nums;color:var(--mut)}
-#lb li.me{color:var(--yel)}#lb li.me span:last-child{color:var(--yel)}
-#lb h3{margin:0 0 3px;font-size:12px;color:var(--yel);display:flex;justify-content:space-between}
-#mm{width:100%;aspect-ratio:1;border-radius:12px;border:3px solid rgba(29,27,38,.85);display:block;background:#3f7a2e}
+#right{position:absolute;right:calc(10px + var(--sr));top:calc(10px + var(--st));width:clamp(168px,20vw,214px);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#lb{padding:8px 8px 7px}
+#lb h3{margin:0 0 5px;padding:0 2px 6px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--gold);border-bottom:1px solid var(--line)}
+#lb h3 span{margin-left:auto;color:var(--mut);display:inline-flex;gap:4px;align-items:center;font:11px var(--num)}
+#lb ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#lb li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:6px;font-size:12px;font-weight:700;line-height:20px;padding:0 4px 0 2px;border-radius:6px;white-space:nowrap}
+#lb li .r{font:11px/18px var(--num);text-align:center;border-radius:5px;color:var(--mut)}
+#lb li.g1 .r{background:linear-gradient(#ffe08a,#d89412);color:#2a1a00}
+#lb li.g2 .r{background:linear-gradient(#f1f4f8,#9aa6b4);color:#1a1f26}
+#lb li.g3 .r{background:linear-gradient(#f0b58a,#a8602e);color:#2a1206}
+#lb li .n{overflow:hidden;text-overflow:ellipsis}
+#lb li .s{font:11px var(--num);color:#cfc6e0}
+#lb li.me{background:linear-gradient(90deg,rgba(255,207,74,.3),rgba(255,207,74,.06));box-shadow:inset 2px 0 0 var(--gold)}
+#lb li.me .n,#lb li.me .s{color:var(--gold)}
+#lb li.gap{line-height:8px;color:var(--mut);text-align:center;display:block;font-size:9px}
+.mmw{position:relative;padding:5px}
+#mm{width:100%;aspect-ratio:1;border-radius:10px;display:block;background:#3a6e2b}
+.mmw .n{position:absolute;top:8px;left:50%;transform:translateX(-50%);font:10px var(--num);color:#fff;background:rgba(15,13,22,.8);padding:1px 5px;border-radius:4px}
+.mmw .stat{display:flex;justify-content:space-between;padding:5px 3px 0;font:11px var(--num);color:var(--mut)}
+.mmw .stat span{display:inline-flex;gap:4px;align-items:center}
+.mmw .stat .k{color:var(--red)}
+@media (max-height:520px){#right{width:156px;gap:6px;align-items:flex-end}#lb{width:100%;padding:6px 6px 5px}#lb h3{margin-bottom:3px;padding-bottom:4px}#lb li{line-height:18px;font-size:11px}#lb li:nth-child(n+4):not(.me){display:none}#lb li.gap{display:none}.mmw{width:112px;padding:4px}.mmw .stat{display:none}.mmw .n{top:6px}}
+.kc{display:none}@media (max-height:520px){.kc{display:inline-flex}}
 </style>
 <div id="right">
-  <div id="lb" class="pane"><h3><span>ランキング</span><span id="online">0人</span></h3><ol id="lbl"></ol></div>
-  <canvas id="mm" width="200" height="200"></canvas>
+  <div id="lb" class="glass"><h3><svg class="ic"><use href="#i-trophy"/></svg>ランキング<span><svg class="ic"><use href="#i-users"/></svg><b id="online">0</b></span></h3><ol id="lbl"></ol></div>
+  <div class="mmw glass"><canvas id="mm" width="220" height="220"></canvas><span class="n">N</span><div class="stat"><span><svg class="ic k"><use href="#i-skull"/></svg><b id="kills">0</b> キル</span><span id="pos">-</span></div></div>
 </div>
 
 <style>
-#lvl{position:absolute;left:50%;top:calc(8px + var(--st));transform:translateX(-50%);display:flex;gap:6px;z-index:3}
+#lvl{position:absolute;left:50%;top:calc(10px + var(--st));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:3;animation:drop .3s cubic-bezier(.2,1.4,.4,1)}
 #lvl[hidden]{display:none}
-#lvl button{border:3px solid #1d1b26;background:#f4efe6;color:#1d1b26;border-radius:12px;padding:5px 9px;text-align:left;min-height:44px;width:clamp(96px,14vw,150px);box-shadow:0 4px 0 #1d1b26;font-size:11px;line-height:1.25}
-#lvl button b{display:block;font-size:13px}
-#lvl button i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
-#lvl small{display:block;color:#5d5866}
-#lvl .tag{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:11px;font-weight:800;color:var(--yel);text-shadow:0 1px 2px #000}
-#msg{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);font-family:"Dela Gothic One",sans-serif;font-size:clamp(24px,5vw,46px);color:var(--yel);-webkit-text-stroke:2px var(--box);text-shadow:0 4px 0 var(--box);pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .3s;text-align:center}
-#msg.on{opacity:1}#msg small{display:block;font-size:.4em;color:#fff;-webkit-text-stroke:0;text-shadow:0 2px 0 var(--box)}
-.btns{position:absolute;right:calc(14px + var(--sr));bottom:calc(14px + var(--sb));display:flex;gap:12px;align-items:flex-end}
-.btn{width:74px;height:74px;border-radius:50%;border:0;font-weight:800;font-size:13px;line-height:1.15;box-shadow:0 4px 0 rgba(0,0,0,.35);touch-action:none;position:relative;overflow:hidden}
-.btn.sk{background:var(--vio);color:#fff;width:84px;height:84px}
-.btn.da{background:var(--yel);color:#1d1b26;width:64px;height:64px;margin-bottom:46px}
-.btn .cd{position:absolute;inset:auto 0 0 0;background:rgba(0,0,0,.5);height:0}
-.btn span{position:relative}
-#hint{position:absolute;left:50%;bottom:calc(10px + var(--sb));transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.7);pointer-events:none;white-space:nowrap}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-20px)}}
+#lvl .tag{font:800 12px/1 "M PLUS 1p";color:#2a1a00;background:linear-gradient(#ffe08a,var(--gold2));padding:4px 12px;border-radius:999px;box-shadow:0 2px 0 rgba(0,0,0,.4);white-space:nowrap}
+#lvl .row{display:flex;gap:7px}
+#lvl button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:clamp(98px,13.5vw,146px);padding:9px 7px 8px;border-radius:14px;text-align:center;background:linear-gradient(180deg,rgba(52,44,74,.96),rgba(20,17,30,.96));border:1px solid rgba(255,207,74,.35);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .12s,border-color .12s}
+#lvl button:hover,#lvl button:active{transform:translateY(-2px);border-color:var(--gold)}
+#lvl .t{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:20px;color:#fff;background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 40%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+#lvl b{font-size:12.5px;font-weight:800;line-height:1.2}
+#lvl small{font-size:10.5px;color:var(--mut);line-height:1.25}
+#lvl .nw{position:absolute;top:6px;right:6px;font:9px var(--num);color:#2a1a00;background:var(--gold);border-radius:4px;padding:1px 4px}
+#lvl .key{position:absolute;top:6px;left:7px;font:10px var(--num);color:var(--mut)}
+@media (pointer:coarse){#lvl .key{display:none}}
+#msg{position:absolute;left:0;right:0;top:26%;display:flex;flex-direction:column;align-items:center;pointer-events:none;opacity:0;transform:scale(.94);transition:opacity .25s,transform .25s}
+#msg.on{opacity:1;transform:none}
+#msg .t{font-family:"Dela Gothic One",sans-serif;font-size:clamp(24px,4.2vw,40px);line-height:1.15;padding:8px 16vw 6px;background:linear-gradient(90deg,transparent,rgba(15,13,22,.82) 24%,rgba(15,13,22,.82) 76%,transparent);color:var(--gold);text-shadow:0 2px 0 #6b3d00,0 0 24px rgba(255,180,40,.45);white-space:nowrap}
+#msg .s{font-size:13px;font-weight:700;color:#fff;padding:3px 12vw 5px;background:linear-gradient(90deg,transparent,rgba(15,13,22,.7) 25%,rgba(15,13,22,.7) 75%,transparent);white-space:nowrap}
+#msg .s:empty{display:none}
+.btns{position:absolute;right:calc(18px + var(--sr));bottom:calc(22px + var(--sb));width:170px;height:130px;pointer-events:none}
+.btn{position:absolute;border-radius:50%;display:grid;place-items:center;pointer-events:auto;touch-action:none;color:#fff;transition:transform .08s}
+.btn::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 28%,var(--c1),var(--c2));box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.25)}
+.btn::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(255,255,255,.16)}
+.btn > *{position:relative}
+.btn .ic{font-size:30px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.4))}
+.btn .cd{position:absolute;inset:0;border-radius:50%}
+.btn .sec{position:absolute;font:20px var(--num);text-shadow:0 2px 3px #000}
+.btn .lab{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:800;white-space:nowrap;text-shadow:0 1px 2px #000;color:#fff}
+.btn.ready::after{border-color:var(--c1);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.08);opacity:.35}}
+.btn.press{transform:scale(.92)}
+.btn.cool .ic{opacity:.35}
+#bSkill{width:88px;height:88px;right:0;bottom:12px;--c1:#b48cff;--c2:#5b2fc4}
+#bDash{width:62px;height:62px;right:104px;bottom:0;--c1:#ffe08a;--c2:#d08a10;color:#2a1a00}
+#bDash .ic{font-size:24px;filter:none}
 @media (hover:hover) and (pointer:fine){.btns{display:none}}
+#hint{position:absolute;left:50%;bottom:calc(12px + var(--sb));transform:translateX(-50%);display:flex;gap:14px;font-size:11px;font-weight:700;color:rgba(255,255,255,.8);pointer-events:none;white-space:nowrap;transition:opacity 1s}
+#hint span{background:rgba(15,13,22,.6);padding:4px 11px;border-radius:999px;border:1px solid var(--line)}
+#hint.off{opacity:0}
+@media (hover:hover) and (pointer:fine){#hint .sp{display:none}}
+@media (pointer:coarse){#hint .pc{display:none}}
 </style>
 <div id="lvl" hidden></div>
-<div id="msg"></div>
-<div class="btns"><button class="btn da" id="bDash"><span>ダッシュ</span><i class="cd"></i></button><button class="btn sk" id="bSkill"><span id="skN">スキル</span><i class="cd"></i></button></div>
-<div id="hint">左で移動・右で狙って撃つ</div>
+<div id="msg"><div class="t" id="msgT"></div><div class="s" id="msgS"></div></div>
+<div class="btns">
+  <button class="btn" id="bDash" aria-label="ダッシュ"><i class="cd"></i><svg class="ic"><use href="#i-dash"/></svg><b class="sec"></b><span class="lab">ダッシュ</span></button>
+  <button class="btn" id="bSkill" aria-label="スキル"><i class="cd"></i><svg class="ic"><use id="skI" href="#i-blink"/></svg><b class="sec"></b><span class="lab" id="skN">スキル</span></button>
+</div>
+<div id="hint"><span class="sp">◀ 左側ドラッグで移動</span><span class="sp">右側ドラッグで射撃・タップで自動照準 ▶</span><span class="pc">WASD 移動 ・ クリックで攻撃 ・ Q スキル ・ Space ダッシュ</span></div>
 
 <style>
-.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(18,16,24,.72);padding:calc(10px + var(--st)) calc(10px + var(--sr)) calc(10px + var(--sb)) calc(10px + var(--sl));z-index:6;overflow:auto}
+.ov{position:absolute;inset:0;z-index:6;overflow:auto;display:grid;place-items:center;padding:calc(12px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl));background:radial-gradient(ellipse at 28% 45%,rgba(90,55,160,.5),transparent 60%),linear-gradient(180deg,rgba(10,8,16,.5),rgba(10,8,16,.86))}
 .ov[hidden]{display:none}
-.card{background:#f4efe6;color:#1d1b26;border-radius:20px;padding:18px 20px;width:min(720px,100%);border:4px solid var(--box);box-shadow:0 8px 0 var(--box)}
-.card h2{margin:0;font-size:clamp(28px,5vw,44px)}
-.card h2 b{color:var(--red);font-weight:400}
-.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-.head p{margin:0;color:#5d5866;font-size:13px}
-.nm{display:flex;gap:8px;margin-bottom:10px;align-items:center}
-.nm input{flex:1;font:inherit;font-weight:800;font-size:16px;padding:8px 12px;border-radius:12px;border:3px solid #1d1b26;background:#fff;color:#1d1b26;min-height:44px}
-.cls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
-.cls button{border:3px solid #d6cfc2;background:#fff;border-radius:14px;padding:6px;text-align:center;min-height:44px;color:#1d1b26}
-.cls button[aria-pressed=true]{border-color:#1d1b26;background:var(--yel);box-shadow:0 4px 0 #1d1b26}
-.cls canvas{width:100%;height:64px;display:block}
-.cls b{display:block;font-size:13px}.cls small{display:block;font-size:11px;color:#5d5866;line-height:1.3}
-.acts{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
-.go{border:0;background:var(--red);color:#fff;font-family:"Dela Gothic One",sans-serif;font-size:22px;padding:10px 34px;border-radius:999px;min-height:48px;box-shadow:0 5px 0 #b43a1f}
-.go:active{transform:translateY(3px);box-shadow:0 2px 0 #b43a1f}
-.sub{border:3px solid #1d1b26;background:#fff;color:#1d1b26;border-radius:999px;padding:8px 16px;font-weight:800;min-height:44px}
-.sub[hidden]{display:none}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
-.stats div{background:#fff;border-radius:12px;padding:6px 8px;border:2px solid #d6cfc2;font-size:12px;text-align:center}
-.stats b{display:block;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:22px}
-.keys{font-size:12px;color:#5d5866;margin-top:10px;text-align:center}
-@media (max-width:560px){.cls{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-height:520px){.card{padding:10px 14px}.card h2{font-size:26px}.head{margin-bottom:6px}.nm{margin-bottom:6px}.nm input{min-height:40px;padding:5px 10px}.cls{margin-bottom:8px}.cls canvas{height:46px}.cls small{display:none}.stats{margin-bottom:6px}.stats b{font-size:17px}.keys{display:none}.go{font-size:18px;padding:8px 26px}}
-#rot{z-index:9;text-align:center}
-#rot .card{width:min(340px,100%);text-align:center}
-#rot svg{width:90px;height:90px;display:block;margin:6px auto 10px}
+.lobby{width:min(900px,100%);display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:12px;align-items:stretch}
+.hero{position:relative;display:flex;flex-direction:column;padding:14px 16px;overflow:hidden}
+.logo{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:clamp(30px,4.6vw,46px);line-height:1;margin:0;background:linear-gradient(180deg,#fff,#ffd98a 58%,#e09a1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #4a2a00)}
+.logo small{font-family:var(--num);font-size:.48em;margin-left:3px}
+.tagl{margin:5px 0 0;color:var(--mut);font-size:12px;font-weight:700}
+.stagew{position:relative;flex:1;min-height:150px;margin:4px -16px -14px}
+#heroC{position:absolute;inset:0;width:100%;height:100%}
+.cname{position:absolute;left:16px;bottom:12px;font-weight:800;font-size:18px;line-height:1.2;text-shadow:0 2px 6px #000}
+.cname small{display:block;font-size:11px;color:var(--gold);font-weight:800}
+.deadT{font-family:"Dela Gothic One";font-weight:400;color:var(--red);font-size:15px;margin-top:8px;text-shadow:0 0 14px rgba(255,77,94,.45)}
+.deadT[hidden],.dead[hidden]{display:none}
+.dead{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.dead div{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:5px 6px;text-align:center;font-size:10.5px;font-weight:700;color:var(--mut);white-space:nowrap;overflow:hidden}
+.dead b{display:block;font:16px/1.3 var(--num);color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.pick{display:flex;flex-direction:column;gap:8px;padding:12px}
+.pick h4{margin:0;font-size:11px;color:var(--mut);font-weight:800}
+.nmw input{width:100%;font:800 16px "M PLUS 1p";color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px}
+.nmw input::placeholder{color:#6c6480}
+.cls{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.cls button{display:grid;grid-template-columns:42px minmax(0,1fr);gap:3px 9px;align-items:center;text-align:left;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);min-height:44px;transition:background .15s,border-color .15s}
+.cls button[aria-pressed=true]{background:linear-gradient(160deg,rgba(255,207,74,.22),rgba(255,207,74,.04));border-color:var(--gold);box-shadow:inset 0 0 0 1px rgba(255,207,74,.35)}
+.cls canvas{grid-row:span 2;width:42px;height:42px;border-radius:10px;background:radial-gradient(circle at 50% 35%,#3b3354,#16131f)}
+.cls b{font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:2px 5px;align-items:center;font-size:9.5px;color:var(--mut);font-weight:700;line-height:1}
+.bars i{display:flex;gap:2px}.bars i u{flex:1;height:4px;border-radius:2px;background:#2d253d}.bars i u.on{background:var(--gold)}
+.acts{display:flex;gap:8px;align-items:stretch;margin-top:2px}
+.go{flex:1;font-family:"Dela Gothic One",sans-serif;font-size:22px;letter-spacing:.08em;color:#2a1a00;border-radius:12px;min-height:50px;background:linear-gradient(180deg,#ffe8a3,#ffc42e 55%,#e0901a);box-shadow:0 4px 0 #8a5300,0 8px 18px rgba(255,170,30,.3),inset 0 1px 0 #fff6d6}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5300}
+.sq{width:50px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.sq[hidden]{display:none}
+.keys{font-size:10.5px;color:var(--mut);text-align:center;line-height:1.5}
+@media (pointer:coarse){.keys .pc{display:none}}
+@media (hover:hover) and (pointer:fine){.keys .sp{display:none}}
+@media (max-width:620px){.lobby{grid-template-columns:1fr}.stagew{min-height:120px}}
+@media (max-height:460px){.pick{gap:6px;padding:10px}.keys{display:none}.cls button{padding:5px 8px}.go{min-height:44px;font-size:19px}.tagl{display:none}.hero{padding:10px 14px}}
+#rot{z-index:9}
+#rot .box{padding:20px;text-align:center;width:min(320px,100%)}
+#rot svg{width:84px;height:84px;display:block;margin:0 auto 10px}
+#rot h2{font-family:"Dela Gothic One";font-weight:400;margin:0 0 6px;font-size:22px;color:var(--gold)}
+#rot p{margin:0 0 12px;color:var(--mut);font-size:13px}
+#rot button{border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:999px;padding:9px 18px;font-weight:800;min-height:44px}
 </style>
-<div class="ov" id="menu"><div class="card">
-  <div class="head"><h2>マジ<b>ガン</b>.io</h2><p>魔法も銃も剣もアリ。倒されたらLv1から。</p></div>
-  <div id="deadBox" hidden>
-    <div class="stats" id="stats"></div>
+<div class="ov" id="menu"><div class="lobby">
+  <div class="hero glass">
+    <h1 class="logo">マジガン<small>.io</small></h1>
+    <p class="tagl">魔法も銃も剣もアリ。倒されたら Lv1 から。</p>
+    <div class="deadT" id="deadT" hidden></div>
+    <div class="dead" id="stats" hidden></div>
+    <div class="stagew"><canvas id="heroC"></canvas><div class="cname" id="cname"></div></div>
   </div>
-  <div class="nm"><input id="name" maxlength="10" placeholder="名前" aria-label="名前" autocomplete="off"></div>
-  <div class="cls" id="cls2"></div>
-  <div class="acts"><button class="go" id="start">出撃</button><button class="sub" id="fs">全画面</button><button class="sub" id="inst" hidden>アプリとして追加</button></div>
-  <div class="keys">スマホ（横持ち）：左側ドラッグで移動／右側ドラッグで狙って撃つ・タップで自動照準<br>PC：WASD 移動／マウスで狙ってクリック／Q・E スキル／スペース ダッシュ／1〜3 レベルアップ選択</div>
+  <div class="pick glass">
+    <h4>プレイヤー名</h4>
+    <div class="nmw"><input id="name" maxlength="10" placeholder="名前を入力" aria-label="プレイヤー名" autocomplete="off"></div>
+    <h4>職業</h4>
+    <div class="cls" id="cls2"></div>
+    <div class="acts"><button class="go" id="start">出撃</button><button class="sq" id="fs" aria-label="全画面"><svg class="ic"><use href="#i-full"/></svg></button><button class="sq" id="inst" hidden aria-label="アプリとして追加"><svg class="ic"><use href="#i-dl"/></svg></button></div>
+    <div class="keys"><span class="sp">横持ち：左ドラッグで移動／右ドラッグで射撃・タップで自動照準</span><span class="pc">WASD 移動／マウスで狙ってクリック／Q スキル／Space ダッシュ／1〜3 レベルアップ</span></div>
+  </div>
 </div></div>
-<div class="ov" id="rot" hidden><div class="card">
-  <svg viewBox="0 0 90 90" aria-hidden="true"><rect x="28" y="12" width="34" height="62" rx="6" fill="none" stroke="#1d1b26" stroke-width="5"/><path d="M14 70 A38 38 0 0 1 20 22" fill="none" stroke="#ff5a36" stroke-width="5"/><path d="M12 28 L20 20 L26 30" fill="none" stroke="#ff5a36" stroke-width="5"/></svg>
-  <h2 style="font-size:24px;margin:0 0 6px">横向きにしてね</h2>
-  <p style="color:#5d5866;margin:0 0 12px;font-size:14px">このゲームは横持ち前提です。</p>
-  <button class="sub" id="rotOk">このまま遊ぶ</button>
+<div class="ov" id="rot" hidden><div class="box glass">
+  <svg viewBox="0 0 90 90" aria-hidden="true"><rect x="28" y="12" width="34" height="62" rx="7" fill="none" stroke="#f3eefb" stroke-width="5"/><path d="M14 70 A38 38 0 0 1 20 22" fill="none" stroke="#ffcf4a" stroke-width="5" stroke-linecap="round"/><path d="M12 29 L20 20 L27 30" fill="none" stroke="#ffcf4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h2>横向きにしてね</h2><p>このゲームは横持ちで遊ぶように作っています。</p>
+  <button id="rotOk">このまま遊ぶ</button>
 </div></div>
 </div>
 <script src="game.js"></script>

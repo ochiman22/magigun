@@ -1,5 +1,5 @@
 // オフラインでも遊べるようにゲーム本体をキャッシュする
-const CACHE = 'magigun-v1';
+const CACHE = 'magigun-v2';
 const FILES = ['./', './index.html', './game.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
