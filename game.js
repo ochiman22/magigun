@@ -12,7 +12,7 @@ const WP = {
   pistol: {n:'ピストル', c:'#9fb0b8', dmg:15, spd:950, cd:.3, sp:.05, life:.65, rar:1, gun:18},
   rifle:  {n:'アサルトライフル', c:'#6fd18a', dmg:11, spd:1050, cd:.13, sp:.07, life:.6, rar:2, gun:30},
   smg:    {n:'マシンガン', c:'#5fc8ff', dmg:8, spd:1000, cd:.085, sp:.16, life:.5, rar:2, gun:24},
-  shotgun:{n:'ショットガン', c:'#ff9a3a', dmg:9, spd:850, cd:.85, sp:.42, n:7, life:.36, rar:2, gun:28},
+  shotgun:{n:'ショットガン', c:'#ff9a3a', dmg:9, spd:850, cd:.85, sp:.42, pel:7, life:.36, rar:2, gun:28},
   sniper: {n:'スナイパー', c:'#c27bff', dmg:75, spd:1900, cd:1.3, sp:0, life:.75, rar:3, gun:42},
   sword:  {n:'大剣', c:'#dfe6ef', melee:1, dmg:34, rng:82, cd:.5, arc:1.25, rar:2},
   fire:   {n:'炎の杖', c:'#ff5a36', dmg:26, spd:560, cd:.55, sp:.03, life:1, boom:72, rar:2, staff:1},
@@ -288,7 +288,7 @@ function attack(p) {
     for (const e of [...enemiesOf(p, w.rng), ...boxesNear(p, w.rng)]) { const d = hyp(e.x - p.x, e.y - p.y); let da = ang(p, e) - p.dir; da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da))); if (d < bd && da < .5) { bd = d; t = e; } }
     if (t) chain(p, hx, hy, t, w.chain, w.dmg); else fx.push({k:'bolt', pts:[[hx, hy], [hx + Math.cos(p.dir) * 220, hy + Math.sin(p.dir) * 220]], life:.12});
   } else {
-    for (let i = 0; i < (w.n || 1); i++) { const a = p.dir + (w.n ? (i / (w.n - 1) - .5) * w.sp : R(-w.sp, w.sp)); shoot(p, hx, hy, a, {...w, r:w.boom ? 10 : w.n ? 4 : 5}); }
+    for (let i = 0; i < (w.pel || 1); i++) { const a = p.dir + (w.pel ? (i / (w.pel - 1) - .5) * w.sp : R(-w.sp, w.sp)); shoot(p, hx, hy, a, {...w, r:w.boom ? 10 : w.pel ? 4 : 5}); }
     if (!w.staff) fx.push({k:'flash', x:hx, y:hy, life:.06});
   }
 }
