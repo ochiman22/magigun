@@ -357,3 +357,25 @@ body:has(:is(#home, #menu):not([hidden])) :is(#me, #right, #feed, #hint, #msg, #
   .home-start { margin-top: 14px; padding-block: 8px; }
   .home-header, .home-footer { padding-block: 6px; }
 }
+
+/* Class selection */
+#menu { --accent: #dcff57; background: radial-gradient(ellipse at 26% 44%, #25332be8, #0b1112f5 74%); }
+#menu .hero { background: linear-gradient(145deg, #1d2a2a, #10191b 73%); }
+#menu .go { color: #10150b; background: var(--accent); border-color: var(--accent); }
+#menu .go:hover { background: #edff9e; }
+.cls button {
+  border-left: 3px solid color-mix(in srgb, var(--class-color), #18262d 45%);
+  grid-template-columns: minmax(30px, 44px) minmax(0, 1fr);
+  background: linear-gradient(125deg, color-mix(in srgb, var(--class-color) 11%, #152125), #18262d 75%);
+}
+.cls button[aria-pressed="true"] {
+  border-color: var(--class-color);
+  background: linear-gradient(125deg, color-mix(in srgb, var(--class-color) 23%, #152125), #18262d 80%);
+}
+.cls button[aria-pressed="true"] .ct { color: var(--class-color); }
+.cls .cimg { width: 100%; }
+.cls .bars u.on { background: var(--class-color); }
+.stage .role { color: var(--muted); }
+@media (max-height: 520px) {
+  .cls button { grid-template-columns: 30px minmax(0, 1fr); }
+}

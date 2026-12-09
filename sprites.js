@@ -36,28 +36,40 @@ function stepRows(rows, side) {
   return out;
 }
 
-/* ---------- キャラクター（16×20、右向き） ---------- */
+/* ---------- キャラクター（24×24、右向き） ---------- */
 const CH = {
-  mage: {pal:{a:'#d0402e', A:'#8e2420', h:'#5a3a22'}, rows:[
-    '........kk', '.......kaAk', '......kaaAk', '......kaaAAk', '.....kaaaaAk', '....kaaaaaaAk', '..kkkggggggGkk', '.kaaaaaaaaaaaAk',
-    '..kkhhssssshkk', '...khsskssksk', '...ksssssssSk', '....kSssssSk', '...kaakkkkaak', '..kaawaaaaaaAk', '..kaawagggaaAk', '.kaaaaaaaaaaaAk',
-    '.kAAAAAAAAAAAAk', '..kkkkkkkkkkkk', '....kLLk.kLLk', '....kkkk.kkkk']},
-  sage: {pal:{a:'#f1ead6', A:'#c2b48e', h:'#f5d36b', H:'#c99a2a', y:'#fff36b'}, rows:[
-    '....yyyyyy', '...y......y', '....yyyyyy', '.....khhhhk', '....khhhhhHk', '...khhhhhhhHk', '...khssssssHk', '...khskssksHk',
-    '...khssssssHk', '....kSssssSk', '...kkagggGakk', '..kaaaagaaaaAk', '..kaaaagaaaaAk', '.kaaaaagaaaaaAk', '.kaaaaagaaaaaAk', '.kaaaaaaaaaaaAk',
-    '.kAAAAAAAAAAAAk', '..kkkkkkkkkkkk', '....kLLk.kLLk', '....kkkk.kkkk']},
-  gunner: {pal:{a:'#3f8f5f', A:'#2a6342', h:'#2b3a2e', H:'#1c261e', b:'#6b4a2a', B:'#4a3220'}, rows:[
-    '', '', '.....kkkkkk', '....khhhhhhk', '...khhhhhhhhk', '...khhghhhhhkkk', '...kHHHHHHHHHHHk', '...kssssssssk',
-    '...ksskssksSk', '...ksssssssSk', '....kSssssSk', '...kkaakkaakk', '..kaaaaaaaaaAk', '..kaagaaaaaaAk', '..kaabbbbbbbAk', '..kaaaaaaaaaAk',
-    '...kbbbbbbbbk', '...kbBk..kbBk', '...kLLk..kLLk', '...kkkk..kkkk']},
-  knight: {pal:{a:'#c9d2dc', A:'#8a96a6', b:'#3d5a99', B:'#2a3f6e', r:'#ff5a36', R:'#b8321a'}, rows:[
-    '........rr', '.......rRr', '......rRk', '.....kkaakk', '....kaaaaaAk', '...kaaaaaaaAk', '...kaakkkkkAk', '...kaaaaaaaAk',
-    '...kAaaaaaAAk', '....kkAAAAkk', '..kaakbbbbkaak', '.kaaAkbbbbkAaak', '.kAAkbbgbbbkAAk', '..kkkbbgbbbkkk', '....kbbbbbBk', '....kaaaaaAk',
-    '....kbbbbbBk', '...kaAk..kaAk', '...kLLk..kLLk', '...kkkk..kkkk']},
+  mage: {pal:{a:'#bd425c', A:'#6c2344', h:'#ec8369', H:'#7a3a62', n:'#452949', q:'#ffe0a2'}, rows:[
+    '.............kkk', '............khhk', '...........khahk', '..........khaaAk', '.........khhaaAk',
+    '........khaaaaAk', '.......khhaaaaAAk', '....kkkhhhaHHHHAAkkk', '..kkhhhhhhhqqgggAAAAkk', '.kAAaaaaaahhhhhhhhaaaaak',
+    '..kkkkkkkkkHHHHkkkkkkkk', '......kHnnkssssSk', '......kHnnkksqqSk', '.......knnnkSSSk',
+    '.......knnaakkAAk', '......knaahAAaaaaAk', '.....knaahaAaaakkaAk', '....knaaahaAaaakSkk',
+    '...knnaaahaAaagAAk', '..kHHaaahaAaaaaAAk', '.kHaaaaaAAAAaaaaAk', '..kkkkkkkAkkkkkkkk',
+    '.........kLLk.kLLk', '.........kkkk.kkkk']},
+  sage: {pal:{a:'#eee5d0', A:'#a497b6', h:'#4f417e', H:'#312951', x:'#f3d981', q:'#e2fbff', b:'#7bcddf'}, rows:[
+    '..........xxxxxx', '........xx......xx', '.........xxxxxxxx', '..........kqbbk',
+    '.........kbqqbbk', '........khqbbqbhk', '.......khhqbbbhhHk', '.......khhhkkhhhHk',
+    '......khhksSSskhHk', '......khhksqqskhHk', '.......khkSSSSkhk', '.......khkaaaakhk',
+    '......kkhaaaaaahkk', '.....kaaakqaaakaaaAk', '....kaaaakhqhhkaaaaAk', '....kAaaakhbhhkAaaaAk',
+    '.....kAakHhbHHkAaaAk', '......kkAHhbHHAkkak', '......kAAHhbHHaaAAk', '.....kAaAHhbHHaaaAAk',
+    '.....kAAAHHHHHaaaAAk', '......kkkkkkkkkkkkk', '.........kLLk.kLLk', '.........kkkk.kkkk']},
+  gunner: {pal:{a:'#6e9180', A:'#345457', h:'#526f65', H:'#2b4249', x:'#f6b560', q:'#ffdd90', b:'#b28b65', B:'#685547'}, rows:[
+    '', '', '', '.........kkkkkkk',
+    '.......kkhhhhhhHkk', '......khhhhhhhhHHHk', '.....khhahhhhhhHHHHk', '.....kHHHHHHHHHHHHHHk',
+    '....kkaakxqqqqqxkkHk', '...khkAAkxxxxxxkkHHk', '...khkHHkkssssSSkHk', '...kHkHHHkkSSSSkkk',
+    '...kHkkkaaaxbbAAAAk', '...kHHkaaaAxbbAAaaAk', '...kHHkaaAAxbbaAkaaAk', '...kkHkaAAxbbAAkbbkk',
+    '....kkkAAAAxbAAkBBk', '......kbbbbbBbbAkk', '.......kbBkkkBBk', '.......kbBk.kBBk',
+    '.......kABk.kBAk', '.......kAAk.kAAk', '......kLAAk.kAALk', '......kkkkk.kkkkk']},
+  knight: {pal:{a:'#c8e0e9', A:'#6c8da1', h:'#526e8c', H:'#2a405d', x:'#eb9d76', q:'#b9faff', b:'#426a9d'}, rows:[
+    '.........kkxxxk', '.......kkxxxxk', '......kxxkkkAAk', '.....kxkkaaAAkkk',
+    '.....kkkaaaaaAAkk', '.......kaaaaaaaAAk', '......kaaaaaAAAkkk', '......kaAAkkkqqqqk',
+    '......kAAkhhhkkkkk', '.......khhhhhAAAkk', '......kkkHHHkkkkak', '...kkkkaaaaabbbAAkk',
+    '..kaaaaaaakbbbbkAAaakk', '.kaaaaAAAkbbxbbbkaaaAAk', '.kAAAAAAkbbxxxbbkAAAAAk', '..kkkkkakbbbxbbkkAAAkk',
+    '...kHHkAAkbbbbkAAkkk', '...kHHkaaakAAkaaAk', '...kHHHkAAaaaAAk', '..kHHHkAAkkkAAk',
+    '..kHHkAaAk.kAaAk', '..kkkkaaAk.kaAAk', '......kAAk.kAAAkk', '......kkkk.kkkkkk']},
 };
 const chars = {};
 for (const [k, d] of Object.entries(CH)) {
-  const rows = pad(d.rows, 16), pal = {...BASE, ...d.pal};
+  const rows = pad(d.rows, 24), pal = {...BASE, ...d.pal};
   const fr = [rows, stepRows(rows, 0), rows, stepRows(rows, 1)].map(r => spr(r, pal));
   chars[k] = {R:fr, L:fr.map(flip), WR:fr.map(f => tint(f, '#ffffff')), WL:fr.map(f => tint(flip(f), '#ffffff'))};
 }

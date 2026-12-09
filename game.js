@@ -10,10 +10,10 @@ const FONT = 'system-ui, sans-serif';
 
 /* ---------- データ ---------- */
 const CLS = {
-  mage:  {n:'炎の魔法使い', hp:90, sp:250, sk:'blink', skn:'ブリンク', skc:4, col:'#d0402e', ic:'blink', role:'魔法・範囲', d:'着弾で爆発する火球。スキルで瞬間移動', st:[2, 4, 4, 3]},
-  sage:  {n:'雷の賢者', hp:95, sp:245, sk:'heal', skn:'癒しの陣', skc:10, col:'#e8c440', ic:'cross', role:'魔法・支援', d:'敵から敵へ連鎖する雷。スキルで回復', st:[2, 3, 3, 4]},
-  gunner:{n:'ガンナー', hp:110, sp:240, sk:'grenade', skn:'グレネード', skc:5, col:'#3f8f5f', ic:'bomb', role:'銃・連射', d:'ライフルで連射。スキルで手榴弾', st:[3, 3, 3, 5]},
-  knight:{n:'剣士', hp:150, sp:255, sk:'charge', skn:'突進斬り', skc:4, col:'#3d5a99', ic:'sword', role:'近接・タンク', d:'大剣でなぎ払う。スキルで突進', st:[5, 4, 5, 1]},
+  mage:  {n:'炎の魔法使い', hp:90, sp:250, sk:'blink', skn:'ブリンク', skc:4, col:'#f48883', ic:'blink', role:'魔法・範囲', d:'着弾で爆発する火球。スキルで瞬間移動', st:[2, 4, 4, 3]},
+  sage:  {n:'雷の賢者', hp:95, sp:245, sk:'heal', skn:'癒しの陣', skc:10, col:'#eed88d', ic:'cross', role:'魔法・支援', d:'敵から敵へ連鎖する雷。スキルで回復', st:[2, 3, 3, 4]},
+  gunner:{n:'ガンナー', hp:110, sp:240, sk:'grenade', skn:'グレネード', skc:5, col:'#9acbb4', ic:'bomb', role:'銃・連射', d:'ライフルで連射。スキルで手榴弾', st:[3, 3, 3, 5]},
+  knight:{n:'剣士', hp:150, sp:255, sk:'charge', skn:'突進斬り', skc:4, col:'#9dbff0', ic:'sword', role:'近接・タンク', d:'大剣でなぎ払う。スキルで突進', st:[5, 4, 5, 1]},
 };
 // 職業ごとの専用武器。拾えるのは「レア度」だけで、武器の種類は職業で決まる
 const WB = {
@@ -540,12 +540,13 @@ const otext = (x, y, s, col, size = 12, center = true) => OV.push({x, y, s, col,
 function drawChar(p) {
   const sp = A.chars[p.cls], left = Math.cos(p.dir) < 0, fi = p.moving ? (p.walk | 0) % 4 : 0;
   const x = X(p.x), y = Y(p.y), bob = p.moving && fi % 2 ? -1 : 0;
-  shadow(p.x, p.y, 14);
-  if (p.spawn > 0 && (clock * 8 | 0) % 2) pixRing(x, y - 9, 12, '#ffffff', 1.3);
+  shadow(p.x, p.y, 18);
+  if (p === me) pixRing(x, y + 1, 10, '#dcff57', .38);
+  if (p.spawn > 0 && (clock * 8 | 0) % 2) pixRing(x, y - 11, 15, '#ffffff', 1.15);
   if (p.ab.orbit) drawOrbs(p, true);
   const wimg = A.weapons[p.cls][p.wt], back = Math.sin(p.dir) < -.35;
   const drawW = () => {
-    bx.save(); const hx = x + (left ? -3 : 3), hy = y - 8 + bob;
+    bx.save(); const hx = x + (left ? -5 : 5), hy = y - 10 + bob;
     let a = Math.atan2(Math.sin(p.dir) * K, Math.cos(p.dir));
     if (p.swing > 0) a += (left ? 1 : -1) * (p.swing / .18 - .5) * 2.2;
     bx.translate(hx, hy); bx.rotate(a); if (left) bx.scale(1, -1);
@@ -553,12 +554,12 @@ function drawChar(p) {
   };
   if (back) drawW();
   const img = p.flash > 0 ? (left ? sp.WL : sp.WR)[fi] : (left ? sp.L : sp.R)[fi];
-  bx.drawImage(img, x - 8, y - 20 + bob);
-  if (p.armor) { bx.fillStyle = ARM[p.armor].c; bx.fillRect(x - 6, y - 9 + bob, 1, 2); bx.fillRect(x + 5, y - 9 + bob, 1, 2); }
+  bx.drawImage(img, x - img.width / 2, y - img.height + bob);
+  if (p.armor) { bx.fillStyle = ARM[p.armor].c; bx.fillRect(x - 8, y - 11 + bob, 1, 2); bx.fillRect(x + 7, y - 11 + bob, 1, 2); }
   if (!back) drawW();
   if (p.ab.orbit) drawOrbs(p, false);
   // HPバー
-  const hr = clamp(p.hp / maxHp(p), 0, 1), bw = 16, by = y - 25;
+  const hr = clamp(p.hp / maxHp(p), 0, 1), bw = 19, by = y - img.height - 5;
   bx.fillStyle = A.OUT; bx.fillRect(x - bw / 2 - 1, by - 1, bw + 2, 4);
   bx.fillStyle = '#3a2a3a'; bx.fillRect(x - bw / 2, by, bw, 2);
   bx.fillStyle = p === me ? (hr < .3 ? '#ff4d5e' : '#5fef7a') : hr < .3 ? '#ff4d5e' : '#ff9a5e'; bx.fillRect(x - bw / 2, by, Math.ceil(bw * hr), 2);
@@ -671,7 +672,7 @@ function draw() {
       const f = o;
       if (f.k === 'p') { bx.globalAlpha = Math.min(1, f.life * 2); bx.fillStyle = f.col; bx.fillRect(X(f.x), Y(f.y, f.z), f.sz, f.sz); bx.globalAlpha = 1; }
       if (f.k === 'nade') { shadow(f.x, f.y, 4); bx.drawImage(A.nade, X(f.x) - 2, Y(f.y, f.z + 10) - 2); }
-      if (f.k === 'ghost') { const sp = A.chars[f.cls]; bx.globalAlpha = f.life * 2.2; bx.drawImage((f.f ? sp.WL : sp.WR)[0], X(f.x) - 8, Y(f.y) - 20); bx.globalAlpha = 1; }
+      if (f.k === 'ghost') { const sp = A.chars[f.cls]; bx.globalAlpha = f.life * 2.2; const img = (f.f ? sp.WL : sp.WR)[0]; bx.drawImage(img, X(f.x) - img.width / 2, Y(f.y) - img.height); bx.globalAlpha = 1; }
       if (f.k === 'flash') { bx.fillStyle = '#fff6b0'; bx.fillRect(X(f.x) - 1, Y(f.y, 28) - 1, 3, 3); }
       if (f.k === 'arc') { const n = 18, cx = X(f.x), cy = Y(f.y, 22), r = f.r * S; bx.fillStyle = f.col; bx.globalAlpha = f.life / .16; for (let i = 0; i <= n; i++) { const a = f.a - f.arc + 2 * f.arc * i / n; for (let t = 0; t < 3; t++) bx.fillRect(Math.round(cx + Math.cos(a) * (r - t * 1.5)), Math.round(cy + Math.sin(a) * (r - t * 1.5) * K), 1, 1); } bx.globalAlpha = 1; }
     }
@@ -716,8 +717,14 @@ const SK_URL = {}; for (const [k, c] of Object.entries(CLS)) SK_URL[k] = A.url(A
 const DASH_URL = A.url(A.glyph('dash', 14, '#f6d9a0'));
 const WEP_URL = {}; for (const k in CLS) WEP_URL[k] = A.weapons[k].map(A.url);
 const ARM_URL = [null, ...[1, 2, 3].map(i => A.url(A.armor[i]))];
-const PORT_URL = {}; for (const k in CLS) { const c = A.mk(16, 16); c.getContext('2d').drawImage(A.chars[k].R[0], 0, 0); PORT_URL[k] = A.url(c); }
-const FULL_URL = {}; for (const k in CLS) FULL_URL[k] = A.url(A.chars[k].R[0]);
+const PORT_URL = {}, FULL_URL = {};
+for (const cls in CLS) {
+  const sprite = A.chars[cls].R[0];
+  const portrait = A.mk(16, 16);
+  portrait.getContext('2d').drawImage(sprite, 3, 0, 16, 16, 0, 0, 16, 16);
+  PORT_URL[cls] = A.url(portrait);
+  FULL_URL[cls] = A.url(sprite);
+}
 $('dashI').src = DASH_URL;
 document.querySelectorAll('[data-ic]').forEach(e => { e.src = ICON_URL[e.dataset.ic]; });
 
@@ -791,7 +798,7 @@ let myCls = 'mage';
 try { const sv = JSON.parse(localStorage.getItem('magigun') || '{}'); if (sv.name) $('name').value = sv.name; if (CLS[sv.cls]) myCls = sv.cls; } catch (e) {}
 function buildClassCards() {
   const pips = v => [1, 2, 3, 4, 5].map(i => `<u class="${i <= v ? 'on' : ''}"></u>`).join('');
-  $('cls2').innerHTML = Object.entries(CLS).map(([k, c]) => `<button data-k="${k}" class="pf" aria-pressed="${k === myCls}"><img class="cimg" src="${FULL_URL[k]}" alt=""><span class="ct"><b>${c.n}</b><img class="cw" src="${WEP_URL[k][0]}" alt=""></span><span class="bars"><span>体力</span><i>${pips(c.st[0])}</i><span>火力</span><i>${pips(c.st[2])}</i><span>射程</span><i>${pips(c.st[3])}</i></span></button>`).join('');
+  $('cls2').innerHTML = Object.entries(CLS).map(([k, c]) => `<button data-k="${k}" class="pf" style="--class-color:${c.col}" aria-pressed="${k === myCls}"><img class="cimg" src="${FULL_URL[k]}" alt=""><span class="ct"><b>${c.n}</b><img class="cw" src="${WEP_URL[k][0]}" alt=""></span><span class="bars"><span>体力</span><i>${pips(c.st[0])}</i><span>火力</span><i>${pips(c.st[2])}</i><span>射程</span><i>${pips(c.st[3])}</i></span></button>`).join('');
   setHero();
 }
 $('cls2').onclick = e => { const b = e.target.closest('button'); if (!b) return; myCls = b.dataset.k; [...$('cls2').children].forEach(x => x.setAttribute('aria-pressed', x === b)); setHero(); };
@@ -803,7 +810,7 @@ function setHero() {
 }
 const heroC = $('heroC'), hg = heroC.getContext('2d');
 function drawHero(t) {
-  const W = heroC.width, H = heroC.height, c = CLS[myCls], cx = W / 2, gy = H - 10;
+  const W = heroC.width, H = heroC.height, c = CLS[myCls], cx = W / 2, gy = H - 12;
   hg.clearRect(0, 0, W, H);
   const save = bx; bx = hg;
   bx.globalAlpha = .35; pixDisc(cx, gy, 30, c.col, .35); bx.globalAlpha = 1;
@@ -811,11 +818,16 @@ function drawHero(t) {
   bx.fillStyle = '#ffcf4a'; for (let i = 0; i < 40; i++) { const a = rot + i / 40 * TAU; bx.fillRect(Math.round(cx + Math.cos(a) * 30), Math.round(gy + Math.sin(a) * 30 * .35), 1, 1); }
   for (let i = 0; i < 5; i++) { const a1 = rot + i * TAU * 2 / 5, a2 = rot + (i + 1) * TAU * 2 / 5; pixLine(cx + Math.cos(a1) * 24, gy + Math.sin(a1) * 24 * .35, cx + Math.cos(a2) * 24, gy + Math.sin(a2) * 24 * .35, '#e09a1f'); }
   for (let i = 0; i < 10; i++) { const ph = (t * .4 + i / 10) % 1, a = i * 2.4; bx.globalAlpha = 1 - ph; bx.fillStyle = '#ffe08a'; bx.fillRect(Math.round(cx + Math.cos(a) * 26), Math.round(gy - ph * 40), 1, 1); } bx.globalAlpha = 1;
-  const img = A.chars[myCls].R[0], bob = Math.round(Math.sin(t * 2.5));
+  const img = A.chars[myCls].R[0], bob = reducedMotion.matches ? 0 : Math.round(Math.sin(t * 2.5));
   bx.fillStyle = 'rgba(0,0,0,.35)'; bx.fillRect(cx - 6, gy - 1, 12, 2);
-  const wimg = A.weapons[myCls][(t / 2.5 | 0) % 4];
-  bx.drawImage(img, cx - 8, gy - 21 + bob);
-  bx.save(); bx.translate(cx + 3, gy - 9 + bob); bx.rotate(-.5); bx.drawImage(wimg, -3, -(wimg.height >> 1)); bx.restore();
+  const wimg = A.weapons[myCls][0];
+  bx.imageSmoothingEnabled = false;
+  bx.drawImage(img, cx - img.width, gy - img.height * 2 + bob, img.width * 2, img.height * 2);
+  bx.save();
+  bx.translate(cx + 10, gy - 20 + bob);
+  bx.rotate(myCls === 'gunner' ? -.12 : -.6);
+  bx.drawImage(wimg, -6, -wimg.height, wimg.width * 2, wimg.height * 2);
+  bx.restore();
   bx = save;
 }
 function start() {
@@ -928,7 +940,7 @@ function loop(t) {
     draw();
     hud(dt);
   }
-  if (!$('menu').hidden) drawHero(t / 1000);
+  if (!$('menu').hidden) drawHero(reducedMotion.matches ? 0 : t / 1000);
   else if (me.alive) { playT += dt; if (playT > 9) $('hint').classList.add('off'); }
   requestAnimationFrame(loop);
 }
