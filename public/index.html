@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d2427">
+<title>MAGIGUN.io</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="world.js"></script>
+<script defer src="client.js"></script>
+</head>
+<body>
+<main id="lobby">
+<header class="nav">
+  <span class="wordmark">MAGI<span>GUN</span><small>.io</small></span>
+  <nav aria-label="メニュー"><button id="tabPlay" aria-pressed="true">出撃</button><button id="tabDraw" aria-pressed="false">召喚</button></nav>
+  <span class="wallet"><span aria-hidden="true">✦</span> チケット <b id="tickets">4</b></span>
+</header>
+<section class="screen" id="play">
+  <div class="intro"><h1>見知らぬ森へ。</h1><p>装備を拾い、力を育て、次の出会いを切り抜けろ。</p></div>
+  <div class="launch card">
+    <div class="launch-heading"><h2>出撃準備</h2><span id="status">ソロ試遊</span></div>
+    <label for="nickname">プレイヤー名</label><input id="nickname" maxlength="12" placeholder="旅人" autocomplete="nickname">
+    <h3>キャラクター</h3><div id="classes" class="choices"></div>
+    <p id="classDesc"></p>
+    <label for="weapon">装備する武器</label><select id="weapon"></select>
+    <div class="launch-buttons"><button class="primary" id="solo">ソロで遊ぶ</button><button class="secondary" id="online">オンライン出撃</button></div>
+    <button class="secondary" id="connectLobby" hidden>オンライン装備</button><p id="notice" role="status"></p>
+    <details><summary>操作を見る</summary><p>WASD／矢印で移動、マウスで照準・左クリックで攻撃。Space でダッシュ、Q で固有技。強化は 1〜3。スマホは左ドラッグで移動、右ドラッグで狙って攻撃。</p></details>
+  </div>
+</section>
+<section class="screen" id="draw" hidden>
+  <div class="intro"><h1>召喚</h1><p>チケットでキャラクターと武器を獲得。レベル3、6、9…到達やドラゴン討伐でチケットを入手。</p></div>
+  <div class="summons">
+    <article class="card"><div class="summon-icon">♜</div><h2>キャラクター召喚</h2><div id="characterPool"></div><button class="primary" data-pool="classes">1枚で召喚</button></article>
+    <article class="card"><div class="summon-icon">⚔</div><h2>武器召喚</h2><div id="weaponPool"></div><button class="primary" data-pool="weapons">1枚で召喚</button></article>
+  </div>
+  <p id="drawFeedback" role="status"></p>
+</section>
+</main>
+<div id="game" hidden>
+  <canvas id="field" aria-label="対戦フィールド"></canvas>
+  <div class="top-hud">
+    <section class="panel identity" aria-label="プレイヤーの状態">
+      <span class="combat-brand" aria-label="MAGIGUN.io"></span>
+      <span class="combat-portrait" aria-hidden="true"></span>
+      <div class="vit vitals"><div class="vital-line"><span id="lvl">Lv 1</span><b id="hpNumber">HP</b></div>
+      <div class="meter meter-health" id="healthMeter" role="meter" aria-label="体力" aria-valuemin="0"><i id="hp"></i></div></div>
+    </section>
+    <section class="panel location"><span>対戦中 <b id="population">1</b> 人</span><span class="status-divider"></span><span class="dragon-symbol" aria-hidden="true"></span><b id="objective">ドラゴンの気配なし</b></section>
+  </div>
+  <aside class="radar">
+    <section class="panel rank-panel"><h2>ランキング</h2><ol id="rank"></ol></section>
+    <div class="mini-panel">
+      <canvas id="map" width="512" height="320" aria-label="ミニマップ"></canvas>
+      <div class="map-buttons"><button id="zoomIn" aria-label="地図を拡大">+</button><button id="zoomOut" aria-label="地図を縮小">−</button></div>
+      <span id="region"></span>
+    </div>
+    <button class="panel pause" id="pause" aria-label="ゲームメニュー">Ⅱ</button>
+  </aside>
+  <span id="role" class="sr-only"></span>
+  <div id="toast" role="status"></div>
+  <section id="upgrades" hidden aria-label="レベルアップ"><strong>レベルアップ · 強化を選ぶ</strong><div id="upgradeList"></div></section>
+  <div class="bottom-hud panel">
+    <div class="actions">
+      <div class="action weapon-action"><span class="action-icon"></span><b id="held"></b></div>
+      <button id="dash" class="action"><span class="action-icon"></span><b>ダッシュ</b><kbd id="dashCd">Space</kbd></button>
+      <button id="skill" class="action"><span class="action-icon"></span><b id="skillName"></b><kbd id="skillCd">Q</kbd></button>
+    </div>
+    <div class="xp-row"><strong>XP</strong><div class="meter xp"><i id="xp"></i></div></div>
+    <b id="xpNumber"></b>
+  </div>
+</div>
+<dialog id="exit"><h2>ゲームメニュー</h2><p id="pauseHelp"></p><div class="dialog-actions"><button class="primary" id="resume">ゲームに戻る</button><button class="secondary" id="leave">ロビーに戻る</button></div></dialog>
+<dialog id="result"><h2>戦闘結果</h2><p id="defeat"></p><dl id="stats"></dl><div class="dialog-actions"><button class="primary" id="retry">もう一度</button><button class="secondary" id="back">ロビーへ</button></div></dialog>
+</body>
+</html>
