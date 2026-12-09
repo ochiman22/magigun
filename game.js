@@ -64,7 +64,12 @@ function resize() {
   BW = Math.ceil(VW * dpr / NPX); BH = Math.ceil(VH * dpr / NPX); buf.width = BW; buf.height = BH; bx = buf.getContext('2d'); bx.imageSmoothingEnabled = false;
   $('rot').hidden = !$('home').hidden || !$('menu').hidden || !(matchMedia('(pointer:coarse)').matches && VH > VW && !rotOk);
 }
-addEventListener('resize', () => { resize(); if (!$('home').hidden || !$('menu').hidden || !$('pause').hidden || !$('rot').hidden) draw(); }); resize();
+addEventListener('resize', () => {
+  resize();
+  if (!$('rot').hidden) clearInput();
+  draw();
+});
+resize();
 $('rotOk').onclick = () => { rotOk = true; resize(); };
 
 /* ---------- 空間グリッド ---------- */
@@ -588,7 +593,7 @@ function drawStatic(o) {
   else if (o.t === 'wall') {
     const x0 = X(o.x0), x1 = X(o.x1), yt = Y(o.y0, o.H), yf = Y(o.y1, o.H), yb = Y(o.y1), w = x1 - x0;
     const fade = o.b.roofA < .95 && o.y1 > o.b.y1 - 30; if (fade) bx.globalAlpha = .4;
-    const br = brick(); br.setTransform(new DOMMatrix().translate(OX, OY)); bx.fillStyle = br; bx.fillRect(x0, yf, w, yb - yf);
+    const br = brick(); if (br.setTransform && typeof DOMMatrix === 'function') br.setTransform(new DOMMatrix().translate(OX, OY)); bx.fillStyle = br; bx.fillRect(x0, yf, w, yb - yf);
     bx.fillStyle = '#ddd2bc'; bx.fillRect(x0, yt, w, yf - yt); bx.fillStyle = '#efe6d2'; bx.fillRect(x0, yt, w, 1);
     bx.fillStyle = A.OUT; bx.fillRect(x0 - 1, yt - 1, w + 2, 1); bx.fillRect(x0 - 1, yb, w + 2, 1); bx.fillRect(x0 - 1, yt, 1, yb - yt); bx.fillRect(x1, yt, 1, yb - yt); bx.fillRect(x0, yf, w, 1);
     bx.globalAlpha = 1;
@@ -600,7 +605,7 @@ function drawStatic(o) {
 function drawRoof(b) {
   if (b.roofA < .03) return; bx.globalAlpha = b.roofA;
   const x0 = X(b.x0) - 2, x1 = X(b.x1) + 2, y0 = Y(b.y0, b.H) - 4, y1 = Y(b.y1, b.H) + 2, w = x1 - x0;
-  const rp = roofPat(b.col); rp.setTransform(new DOMMatrix().translate(OX, OY)); bx.fillStyle = rp; bx.fillRect(x0, y0, w, y1 - y0);
+  const rp = roofPat(b.col); if (rp.setTransform && typeof DOMMatrix === 'function') rp.setTransform(new DOMMatrix().translate(OX, OY)); bx.fillStyle = rp; bx.fillRect(x0, y0, w, y1 - y0);
   bx.fillStyle = 'rgba(255,255,255,.18)'; bx.fillRect(x0, y0 + 1, w, 1);
   bx.fillStyle = 'rgba(0,0,0,.35)'; bx.fillRect(x0, y1, w, 2);
   const mid = Math.round((y0 + y1) / 2); bx.fillStyle = 'rgba(0,0,0,.2)'; bx.fillRect(x0, mid, w, 1);
@@ -862,6 +867,7 @@ function showDeath() {
 }
 $('start').onclick = start;
 function showPreparation() {
+  if ($('prepare').disabled) return;
   $('home').hidden = true;
   $('menu').hidden = false;
   $('start').focus();
@@ -900,8 +906,10 @@ cv.addEventListener('pointermove', e => {
 });
 const up = e => { if (e.pointerType === 'mouse') { if (e.button !== 2) inp.fire = false; return; } const s = sticks[e.pointerId]; if (!s) return; if (s.side === 'L') { inp.mx = inp.my = 0; } else { inp.fire = false; inp.ax = inp.ay = 0; } delete sticks[e.pointerId]; };
 addEventListener('pointerup', up); addEventListener('pointercancel', up);
+cv.addEventListener('lostpointercapture', up);
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
+  if (e.isComposing) return;
   if (e.key === 'Escape' && !$('pauseButton').hidden && !e.repeat) { setPaused($('pause').hidden); return; }
   if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') start(); return; }
   if (e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
@@ -930,18 +938,20 @@ function setPaused(paused) {
 $('pauseButton').onclick = () => setPaused(true);
 $('resume').onclick = () => setPaused(false);
 addEventListener('blur', clearInput);
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearInput(); });
 
 /* ---------- ループ ---------- */
 let last = 0, playT = 0;
 function loop(t) {
   const dt = Math.min(.033, (t - last) / 1000 || 0); last = t;
-  if ($('home').hidden && $('menu').hidden && $('pause').hidden && $('rot').hidden) {
+  const playing = $('home').hidden && $('menu').hidden && $('pause').hidden && $('rot').hidden;
+  if (playing) {
     update(dt);
     draw();
     hud(dt);
   }
   if (!$('menu').hidden) drawHero(reducedMotion.matches ? 0 : t / 1000);
-  else if (me.alive) { playT += dt; if (playT > 9) $('hint').classList.add('off'); }
+  else if (playing && me.alive) { playT += dt; if (playT > 9) $('hint').classList.add('off'); }
   requestAnimationFrame(loop);
 }
 reset();
@@ -952,5 +962,7 @@ const dragonSprite = A.mobs.dragon.R[1];
 cover.drawImage(dragonSprite, Math.floor((coverDragon.width - dragonSprite.width) / 2), Math.floor((coverDragon.height - dragonSprite.height) / 2));
 draw();
 hud(0);
+$('startupStatus').hidden = true;
+$('prepare').disabled = false;
 requestAnimationFrame(t => { last = t; loop(t); });
 })();

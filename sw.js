@@ -1,22 +1,42 @@
-// オフラインでも遊べるようにゲーム本体をキャッシュする
-const CACHE = 'magigun-v7';
-const FILES = ['./', './index.html', './game.js', './ui.css', './sprites.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+// バージョン付きの素材をまとめて保存し、HTMLと互換性のあるファイルを使う。
+const CACHE = 'magigun-v8';
+const scope = new URL(self.registration.scope);
+const page = new URL('index.html', scope).href;
+const assets = [
+  'game.js?v=8', 'sprites.js?v=8', 'ui.css?v=8', 'manifest.webmanifest',
+  'icons/icon-192.png', 'icons/icon-512.png',
+].map(path => new URL(path, scope).href);
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE)
+    .then(cache => cache.addAll([page, ...assets].map(url => new Request(url, {cache:'reload'}))))
+    .then(() => self.skipWaiting()));
 });
 
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(key => key.startsWith('magigun-') && key !== CACHE).map(key => caches.delete(key)),
+  )).then(() => self.clients.claim()));
 });
 
-// 自分のファイルはネット優先（更新をすぐ反映）、失敗したらキャッシュ。フォントはキャッシュ優先。
-self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
-  if (e.request.method !== 'GET') return;
-  if (url.origin === location.origin) {
-    e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
-  } else if (/fonts\.(googleapis|gstatic)\.com/.test(url.host)) {
-    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return res; })));
+self.addEventListener('fetch', event => {
+  const {request} = event;
+  if (request.method !== 'GET' || !request.url.startsWith(scope.href)) return;
+
+  if (request.mode === 'navigate' && [scope.pathname, new URL(page).pathname].includes(new URL(request.url).pathname)) {
+    event.respondWith(fetch(request, {cache:'no-cache'})
+      .then(async response => {
+        if (response.ok) return response;
+        return await (await caches.open(CACHE)).match(page) || response;
+      })
+      .catch(async () => (await (await caches.open(CACHE)).match(page)) || Response.error()));
+  } else if (assets.includes(request.url)) {
+    event.respondWith(caches.open(CACHE).then(async cache => {
+      const saved = await cache.match(request);
+      if (saved) return saved;
+      const response = await fetch(request);
+      if (response.ok) await cache.put(request, response.clone());
+      return response;
+    }));
   }
 });

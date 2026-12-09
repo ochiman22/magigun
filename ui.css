@@ -379,3 +379,10 @@ body:has(:is(#home, #menu):not([hidden])) :is(#me, #right, #feed, #hint, #msg, #
 @media (max-height: 520px) {
   .cls button { grid-template-columns: 30px minmax(0, 1fr); }
 }
+
+/* Keep game controls responsive to repeated taps without blocking overlay scrolling. */
+body, .ov, button, summary, #name { touch-action: manipulation; }
+#name { font-size: 16px; }
+.home-art { pointer-events: none; }
+.home-copy #startupStatus { margin-top: 10px; font-size: 12px; }
+.home-start:disabled { opacity: .55; cursor: wait; transform: none; }
