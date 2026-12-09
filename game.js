@@ -62,9 +62,9 @@ function resize() {
   // 1ドット＝デバイスの整数ピクセル。縦におよそ290ドット見える遠めのカメラ
   NPX = Math.max(2, Math.round(VH * dpr / 290)); PX = NPX / dpr;
   BW = Math.ceil(VW * dpr / NPX); BH = Math.ceil(VH * dpr / NPX); buf.width = BW; buf.height = BH; bx = buf.getContext('2d'); bx.imageSmoothingEnabled = false;
-  $('rot').hidden = !(matchMedia('(pointer:coarse)').matches && VH > VW && !rotOk);
+  $('rot').hidden = !$('home').hidden || !$('menu').hidden || !(matchMedia('(pointer:coarse)').matches && VH > VW && !rotOk);
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', () => { resize(); if (!$('home').hidden || !$('menu').hidden || !$('pause').hidden || !$('rot').hidden) draw(); }); resize();
 $('rotOk').onclick = () => { rotOk = true; resize(); };
 
 /* ---------- 空間グリッド ---------- */
@@ -839,6 +839,7 @@ function start() {
   }
   $('menu').hidden = true;
   $('pauseButton').hidden = false;
+  resize();
   msg(CLS[myCls].n + ' 出撃', '箱やタンスから武器の強化を集めよう', 1.8);
 }
 function showDeath() {
@@ -848,6 +849,17 @@ function showDeath() {
   $('stats').hidden = false; $('start').textContent = 'もう一度'; $('menu').hidden = false; $('lvl').hidden = true; pend = 0;
 }
 $('start').onclick = start;
+function showPreparation() {
+  $('home').hidden = true;
+  $('menu').hidden = false;
+  $('start').focus();
+}
+$('prepare').onclick = showPreparation;
+$('homeBack').onclick = () => {
+  $('menu').hidden = true;
+  $('home').hidden = false;
+  $('prepare').focus();
+};
 $('fs').onclick = async () => { try { if (!document.fullscreenElement) { await document.documentElement.requestFullscreen(); try { await screen.orientation.lock('landscape'); } catch (e) {} } else await document.exitFullscreen(); } catch (e) { msg('全画面にできません', 'ホーム画面に追加すると全画面で遊べます', 2); } };
 let deferred = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('inst').hidden = false; });
@@ -855,7 +867,7 @@ $('inst').onclick = async () => { if (!deferred) return; deferred.prompt(); awai
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.host)) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 /* ---------- 入力 ---------- */
-const active = () => me.alive && $('menu').hidden && $('pause').hidden && $('rot').hidden;
+const active = () => me.alive && $('home').hidden && $('menu').hidden && $('pause').hidden && $('rot').hidden;
 const doDash = () => { if (active() && me.dcd <= 0) { me.dash = .2; me.dcd = 2.4; } };
 const doSkill = () => { if (active()) useSkill(me); };
 for (const [id, fn] of [['bDash', doDash], ['bSkill', doSkill]]) { const el = $(id); el.addEventListener('click', e => { if (e.detail === 0) fn(); }); el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); el.classList.add('press'); fn(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, () => el.classList.remove('press')); }
@@ -881,6 +893,10 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('pauseButton').hidden && !e.repeat) { setPaused($('pause').hidden); return; }
   if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') start(); return; }
   if (e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
+  if (e.key === 'Enter' && !$('home').hidden && e.target.tagName !== 'SUMMARY') {
+    showPreparation();
+    return;
+  }
   if (!$('menu').hidden && e.key === 'Enter') start();
   if (!active()) return;
   const k = e.key.toLowerCase(); if ('wasd'.includes(k) && k.length === 1) keys[k] = 1;
@@ -907,7 +923,7 @@ addEventListener('blur', clearInput);
 let last = 0, playT = 0;
 function loop(t) {
   const dt = Math.min(.033, (t - last) / 1000 || 0); last = t;
-  if ($('menu').hidden && $('pause').hidden && $('rot').hidden) {
+  if ($('home').hidden && $('menu').hidden && $('pause').hidden && $('rot').hidden) {
     update(dt);
     draw();
     hud(dt);
@@ -918,6 +934,10 @@ function loop(t) {
 }
 reset();
 buildClassCards();
+const coverDragon = $('coverDragon');
+const cover = coverDragon.getContext('2d');
+const dragonSprite = A.mobs.dragon.R[1];
+cover.drawImage(dragonSprite, Math.floor((coverDragon.width - dragonSprite.width) / 2), Math.floor((coverDragon.height - dragonSprite.height) / 2));
 draw();
 hud(0);
 requestAnimationFrame(t => { last = t; loop(t); });

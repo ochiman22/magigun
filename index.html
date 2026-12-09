@@ -16,7 +16,32 @@
 </head>
 <body>
 <div id="game">
-<canvas id="cv"></canvas>
+<canvas id="cv" aria-label="戦場"></canvas>
+
+<section class="ov" id="home" aria-labelledby="homeTitle">
+  <header class="home-header">
+    <span class="home-mark" aria-label="マジガン.io">M<span>.</span></span>
+    <span class="home-mode">ソロ・CPU対戦</span>
+  </header>
+  <div class="home-main">
+    <div class="home-copy">
+      <h1 id="homeTitle">MAGI<span>GUN</span><small>.io</small></h1>
+      <p>武器を集め、ドラゴンを狩れ。</p>
+      <button id="prepare" class="home-start">出撃準備 <span aria-hidden="true">↗</span></button>
+    </div>
+    <figure class="home-art" aria-hidden="true">
+      <canvas id="coverDragon" width="72" height="50"></canvas>
+      <figcaption><i></i> ドラゴン</figcaption>
+    </figure>
+  </div>
+  <footer class="home-footer">
+    <details>
+      <summary>操作ガイド</summary>
+      <dl class="pc"><div><dt>WASD</dt><dd>移動</dd></div><div><dt>左クリック</dt><dd>攻撃</dd></div><div><dt>Q</dt><dd>スキル</dd></div><div><dt>Space</dt><dd>ダッシュ</dd></div><div><dt>1–3</dt><dd>アビリティ選択</dd></div></dl>
+      <dl class="sp"><div><dt>左側をドラッグ</dt><dd>移動</dd></div><div><dt>右側をドラッグ</dt><dd>狙って攻撃</dd></div><div><dt>右側をタップ</dt><dd>自動照準で攻撃</dd></div></dl>
+    </details>
+  </footer>
+</section>
 
 <div id="me" class="pf">
   <div class="port"><img id="portI" alt=""></div>
@@ -51,10 +76,10 @@
 </div>
 <div id="hint"><span class="sp">◀ 左側ドラッグで移動</span><span class="sp">右側ドラッグで攻撃・タップで自動照準 ▶</span><span class="pc">WASD 移動 ・ クリック 攻撃 ・ Q スキル ・ Space ダッシュ</span></div>
 
-<div class="ov" id="menu"><div class="lobby">
+<div class="ov" id="menu" hidden><div class="lobby">
   <div class="hero pf">
-    <h1 class="logo">マジガン<small>.io</small></h1>
-    <p class="tagl">武器を強化し、ドラゴンを討伐せよ。</p>
+    <button id="homeBack" type="button" class="back">← トップへ</button>
+    <h1 class="logo">出撃準備</h1>
     <div class="deadT" id="deadT" hidden></div>
     <div class="dead" id="stats" hidden></div>
     <div class="stage"><canvas id="heroC" width="80" height="64"></canvas><div class="cinfo"><div class="role" id="cRole"></div><h2 id="cName"></h2><p id="cDesc"></p><div class="weps" id="cWeps"></div></div></div>

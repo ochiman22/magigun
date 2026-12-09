@@ -130,7 +130,6 @@ h1, h2, h3, h4, p, ol { margin: 0; }
 .hero { background: linear-gradient(155deg, #213b3d, #101a20 73%); }
 .logo { color: #f2f4eb; font-size: clamp(36px, 5.8vw, 75px); line-height: 1; letter-spacing: -.07em; font-weight: 950; }
 .logo small { color: var(--accent); font-size: .54em; letter-spacing: -.05em; }
-.tagl { color: #bdd0cc; margin-top: 13px; font-size: 13px; }
 .stage { margin-top: 20px; }
 #heroC { display: block; width: 100%; height: 185px; object-fit: contain; image-rendering: pixelated; background: radial-gradient(ellipse, color-mix(in srgb, var(--class-color) 33%, transparent), transparent 67%); }
 .cinfo { border-top: 1px solid var(--edge); padding-top: 15px; }
@@ -188,7 +187,6 @@ h1, h2, h3, h4, p, ol { margin: 0; }
   .lobby { padding: 10px; gap: 10px; }
   .hero, .pick { padding: 12px; }
   .logo { font-size: 36px; }
-  .tagl { margin-top: 5px; }
   .stage { display: grid; grid-template-columns: 100px 1fr; align-items: center; margin-top: 8px; }
   #heroC { height: 120px; }
   .cinfo { padding-top: 5px; }
@@ -211,4 +209,151 @@ h1, h2, h3, h4, p, ol { margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
+}
+
+/* Title screen */
+#home {
+  --home-lime: #dcff57;
+  --home-muted: #b1b9af;
+  z-index: 3;
+  grid-template-rows: auto 1fr auto;
+  place-items: stretch;
+  padding: clamp(16px, 4vw, 68px);
+  padding-top: max(var(--safe-top), clamp(16px, 3vw, 46px));
+  padding-bottom: max(var(--safe-bottom), clamp(16px, 3vw, 46px));
+  background:
+    linear-gradient(0deg, #0a0e0e 0%, #0a0e0e00 50%, #0a0e0e9e 100%),
+    linear-gradient(102deg, #0a0e0efc 12%, #101515e8 41%, #182523ba 100%);
+}
+.home-header, .home-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.home-header { padding-bottom: 12px; border-bottom: 1px solid #b8d1ba40; }
+.home-mark { font-size: 27px; font-weight: 950; font-style: italic; line-height: 1; }
+.home-mark span { color: var(--home-lime); }
+.home-mode { color: var(--home-muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+.home-main {
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  position: relative;
+  min-height: 330px;
+}
+.home-copy { width: fit-content; padding: 28px 0; }
+.home-copy h1 {
+  margin-left: -.06em;
+  color: #f2f6ea;
+  font-size: clamp(58px, 11.25vw, 175px);
+  font-weight: 950;
+  line-height: .84;
+  letter-spacing: -.09em;
+  text-shadow: 4px 5px 0 #070b08;
+}
+.home-copy h1 span { color: var(--home-lime); }
+.home-copy h1 small { font-size: .36em; color: #f2f6ea; letter-spacing: -.07em; }
+.home-copy p { color: #e4eadc; font-size: clamp(14px, 2vw, 22px); font-weight: 700; margin-top: 22px; }
+.home-start {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 22px;
+  width: min(245px, 75vw);
+  padding: 13px 18px;
+  margin-top: 30px;
+  color: #10150b;
+  background: var(--home-lime);
+  border: 0;
+  border-radius: 3px;
+  font-weight: 900;
+  transition: background .15s, transform .15s;
+}
+.home-start span { font-size: 20px; line-height: 1; }
+.home-start:hover { background: #edff9e; transform: translateY(-2px); }
+.home-art {
+  position: absolute;
+  z-index: -1;
+  right: 2%;
+  top: 50%;
+  translate: 0 -50%;
+  width: min(48%, 710px);
+  height: min(92%, 600px);
+  display: grid;
+  place-items: center;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #9caf8054;
+  background:
+    radial-gradient(ellipse at 51% 52%, #a35038aa, #342b2460 47%, #121c19ba 78%),
+    repeating-linear-gradient(0deg, #d1dfb516 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, #d1dfb516 0 1px, transparent 1px 32px);
+}
+.home-art::before {
+  content: '';
+  position: absolute;
+  width: 63%;
+  aspect-ratio: 1;
+  border: 1px solid #f4b48471;
+  border-radius: 50%;
+  box-shadow: 0 0 0 14px #eaa07818, 0 0 0 44px #eaa07814, inset 0 0 65px #ffab5427;
+}
+#coverDragon {
+  position: relative;
+  width: 99%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(8px 13px 0 #151012ab) drop-shadow(0 0 23px #f5744470);
+}
+.home-art figcaption {
+  position: absolute;
+  right: 13px;
+  bottom: 11px;
+  padding: 4px 7px;
+  background: #0d1614;
+  font-size: 10px;
+  font-weight: 750;
+  color: #f5d8c5;
+}
+.home-art figcaption i { display: inline-block; width: 6px; height: 6px; background: #fa9073; border-radius: 50%; margin-right: 4px; }
+.home-footer { position: relative; border-top: 1px solid #b8d1ba40; padding-top: 12px; }
+.home-footer summary { cursor: pointer; font-weight: 700; font-size: 12px; }
+.home-footer dl {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: min(270px, 84vw);
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  background: #101918;
+  border: 1px solid #64715c;
+  border-radius: 5px;
+  box-shadow: 0 4px 28px #090d0b;
+}
+.home-footer dl div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 11px; }
+.home-footer dt { color: var(--home-lime); }
+.home-footer dd { margin: 0; }
+.back { padding: 0; margin-bottom: 14px; border: 0; background: transparent; color: var(--muted); font-size: 12px; }
+.back:hover { color: var(--ink); }
+#menu .logo { font-size: clamp(25px, 4vw, 54px); letter-spacing: -.04em; }
+#rot { z-index: 4; }
+body:has(:is(#home, #menu):not([hidden])) :is(#me, #right, #feed, #hint, #msg, #objective, .btns) { visibility: hidden; }
+@media (max-width: 660px) and (orientation: portrait) {
+  .home-main { display: flex; flex-direction: column-reverse; justify-content: center; align-items: stretch; min-height: 0; }
+  .home-art { position: relative; top: auto; right: auto; translate: none; width: 100%; height: min(34svh, 360px); }
+  .home-copy { padding: 22px 0; }
+  .home-copy h1 { font-size: clamp(45px, 13vw, 80px); }
+  .home-copy p { margin-top: 16px; }
+  .home-start { margin-top: 18px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #home { padding-top: var(--safe-top); padding-bottom: var(--safe-bottom); }
+  .home-main { min-height: 220px; }
+  .home-copy { padding: 12px 0; }
+  .home-copy h1 { font-size: clamp(48px, 11vw, 103px); }
+  .home-copy p { margin-top: 12px; }
+  .home-start { margin-top: 14px; padding-block: 8px; }
+  .home-header, .home-footer { padding-block: 6px; }
 }

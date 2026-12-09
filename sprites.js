@@ -97,16 +97,44 @@ mobs.golem = [pixelize(26, 30, g => {
 })];
 function dragon(fl) {
   return pixelize(64, 44, g => {
-    const wy = fl ? 4 : 14;
-    g.fillStyle = '#7a1630';
-    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(32, 20); g.lineTo(32 + s * 30, wy); g.lineTo(32 + s * 26, 24); g.lineTo(32 + s * 12, 26); g.closePath(); g.fill(); }
-    g.fillStyle = '#c2264b'; g.beginPath(); g.ellipse(30, 27, 15, 9, 0, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.moveTo(16, 28); g.lineTo(4, 34); g.lineTo(18, 31); g.fill();
-    g.beginPath(); g.ellipse(46, 18, 8, 6, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#e8506e'; g.beginPath(); g.ellipse(30, 30, 9, 4, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#f4efe6'; g.beginPath(); g.moveTo(42, 13); g.lineTo(40, 6); g.lineTo(45, 12); g.fill(); g.beginPath(); g.moveTo(47, 12); g.lineTo(48, 5); g.lineTo(50, 12); g.fill();
-    g.fillStyle = '#ffd23f'; g.fillRect(48, 16, 2, 2);
-    g.fillStyle = '#7a1630'; g.fillRect(24, 34, 4, 6); g.fillRect(34, 34, 4, 6);
+    const wingY = fl ? 2 : 10;
+    const shape = (color, points) => {
+      g.fillStyle = color;
+      g.beginPath();
+      g.moveTo(...points[0]);
+      for (const point of points.slice(1)) g.lineTo(...point);
+      g.closePath();
+      g.fill();
+    };
+
+    // 奥の翼。関節から伸びる骨の間に翼膜を張る
+    shape('#231624', [[35,25],[37,wingY+6],[54,wingY],[63,wingY+4],[59,wingY+16],[54,wingY+14],[49,wingY+21],[44,wingY+21],[40,28]]);
+    shape('#883e55', [[37,22],[40,wingY+7],[54,wingY+2],[61,wingY+5],[58,wingY+13],[53,wingY+12],[48,wingY+19],[44,wingY+18]]);
+    shape('#512439', [[40,22],[51,wingY+6],[62,wingY+4],[54,wingY+13],[52,wingY+11],[47,wingY+19]]);
+
+    // 尾、脚、胴体
+    shape('#231624', [[32,23],[44,21],[46,30],[43,37],[44,41],[35,41],[34,36],[26,38],[25,42],[17,42],[19,35],[13,37],[4,35],[1,29],[6,30],[9,32],[17,29],[23,25]]);
+    shape('#af394c', [[31,24],[42,23],[43,30],[40,35],[41,39],[36,39],[34,34],[25,36],[23,40],[19,40],[21,33],[13,35],[6,34],[3,31],[10,33],[18,31],[24,27]]);
+    shape('#f08d69', [[24,28],[35,25],[41,25],[41,28],[36,32],[25,34],[17,34]]);
+    shape('#ffd6a1', [[20,39],[24,39],[24,41],[18,41]]);
+    shape('#ffd6a1', [[37,39],[42,39],[43,40],[36,40]]);
+
+    // 手前の翼。薄い膜と明るい骨で翼の形を読ませる
+    shape('#231624', [[32,27],[26,wingY+9],[16,wingY+3],[6,wingY],[1,wingY+4],[5,wingY+16],[12,wingY+14],[17,wingY+24],[22,wingY+20],[29,30]]);
+    shape('#bf5663', [[30,26],[24,wingY+10],[15,wingY+5],[6,wingY+2],[3,wingY+5],[6,wingY+13],[12,wingY+12],[17,wingY+21],[22,wingY+18],[28,28]]);
+    shape('#793649', [[27,25],[20,wingY+13],[12,wingY+7],[4,wingY+4],[12,wingY+12],[17,wingY+21],[21,wingY+17]]);
+    shape('#f1a184', [[29,26],[23,wingY+12],[14,wingY+6],[5,wingY+3],[16,wingY+5],[25,wingY+9],[32,27]]);
+
+    // 首と頭。目と角に一番明るい色を使う
+    shape('#231624', [[36,29],[38,20],[43,15],[42,7],[47,11],[50,7],[52,14],[57,16],[60,22],[57,25],[49,25],[46,32],[38,33]]);
+    shape('#f3c491', [[45,14],[44,9],[48,13],[50,9],[51,15]]);
+    shape('#d65957', [[38,29],[40,21],[46,15],[52,15],[56,18],[58,22],[55,23],[49,23],[45,30]]);
+    shape('#f18c6d', [[42,21],[47,16],[52,16],[56,19],[50,19],[47,23]]);
+    shape('#7a2c40', [[54,20],[57,20],[58,22],[53,22]]);
+    g.fillStyle = '#ffeb9a';
+    g.fillRect(50, 18, 3, 2);
+    g.fillStyle = '#2b1b22';
+    g.fillRect(52, 18, 1, 2);
   });
 }
 mobs.dragon = [dragon(0), dragon(1)];
