@@ -15,7 +15,7 @@ const CLS = {
   gunner:{n:'ガンナー', hp:110, sp:240, sk:'grenade', skn:'グレネード', skc:5, col:'#9acbb4', ic:'bomb', role:'銃・連射', d:'ライフルで連射。スキルで手榴弾', st:[3, 3, 3, 5]},
   knight:{n:'剣士', hp:150, sp:255, sk:'charge', skn:'突進斬り', skc:4, col:'#9dbff0', ic:'sword', role:'近接・タンク', d:'大剣でなぎ払う。スキルで突進', st:[5, 4, 5, 1]},
 };
-// 職業ごとの専用武器。拾えるのは「レア度」だけで、武器の種類は職業で決まる
+// 職業専用武器はレベルに応じて強化される
 const WB = {
   mage:  {names:['見習いの杖', '炎の杖', '業火の杖', '不死鳥の杖'], dmg:26, spd:560, cd:.55, sp:.03, life:1, boom:66, kind:'fire'},
   sage:  {names:['雷の小杖', '雷の杖', '天雷の杖', '神鳴りの杖'], dmg:22, cd:.7, chain:3, rng:430},
@@ -23,6 +23,7 @@ const WB = {
   knight:{names:['鉄の剣', '鋼の大剣', '魔剣', '聖剣'], dmg:34, rng:82, cd:.5, arc:1.25, melee:1},
 };
 const TIER = [{n:'コモン', c:'#c9c2d6', m:1, cd:1}, {n:'レア', c:'#4fa8ff', m:1.25, cd:.92}, {n:'エピック', c:'#c27bff', m:1.55, cd:.85}, {n:'レジェンド', c:'#ffb02e', m:1.9, cd:.78}];
+const weaponRank = lv => lv >= 10 ? 3 : lv >= 6 ? 2 : lv >= 3 ? 1 : 0;
 function weapon(p) {
   const b = WB[p.cls], t = TIER[p.wt];
   return {...b, name:b.names[p.wt], dmg:b.dmg * t.m, cd:b.cd * t.cd, chain:b.chain ? b.chain + (p.wt >= 2) + (p.wt >= 3) : 0,
@@ -62,7 +63,7 @@ function resize() {
   // 1ドット＝デバイスの整数ピクセル。縦におよそ290ドット見える遠めのカメラ
   NPX = Math.max(2, Math.round(VH * dpr / 290)); PX = NPX / dpr;
   BW = Math.ceil(VW * dpr / NPX); BH = Math.ceil(VH * dpr / NPX); buf.width = BW; buf.height = BH; bx = buf.getContext('2d'); bx.imageSmoothingEnabled = false;
-  $('rot').hidden = !$('home').hidden || !$('menu').hidden || !(matchMedia('(pointer:coarse)').matches && VH > VW && !rotOk);
+  $('rot').hidden = !$('home').hidden || !$('menu').hidden || !$('collection').hidden || !(matchMedia('(pointer:coarse)').matches && VH > VW && !rotOk);
 }
 addEventListener('resize', () => {
   resize();
@@ -192,7 +193,7 @@ const spd = p => CLS[p.cls].sp * (1 + .12 * (p.ab.speed || 0)) * (p.slow > 0 ? .
 const dmul = p => 1 + .15 * (p.ab.power || 0);
 function spawnPlayer(p, cls) {
   const s = freeSpawn(900);
-  Object.assign(p, {cls, x:s.x, y:s.y, r:18, wt:0, ab:{}, t:{}, lv:1, xp:0, next:25, score:0, kills:0, armor:0, alive:true, spawn:3,
+  Object.assign(p, {cls, skin:cls, x:s.x, y:s.y, r:18, wt:0, ab:{}, t:{}, lv:1, xp:0, next:25, score:0, kills:0, armor:0, alive:true, spawn:3,
     cd:0, scd:0, dcd:0, dash:0, charge:0, hot:0, slow:0, flash:0, walk:0, moving:0, dir:R(0, TAU), goal:null, think:0, strafe:1, born:clock, hitSet:null, swing:0});
   p.hp = maxHp(p); return p;
 }
@@ -214,7 +215,7 @@ function reset() {
   clock = 0; P = []; mobs = []; loot = []; orbs = []; bul = []; fx = []; bossT = 45; lbT = 0; mmT = 0;
   makeWorld();
   me = mkPlayer('あなた', false); P.push(me); spawnPlayer(me, 'mage'); me.alive = false;
-  BOT_NAMES.forEach(n => { const b = mkPlayer(n, true); P.push(b); spawnPlayer(b, pick(Object.keys(CLS))); gainXP(b, Math.random() < .5 ? R(0, 600) | 0 : R(0, 120) | 0); if (Math.random() < .3) b.wt = 1; });
+  BOT_NAMES.forEach(n => { const b = mkPlayer(n, true); P.push(b); spawnPlayer(b, pick(Object.keys(CLS))); gainXP(b, Math.random() < .5 ? R(0, 600) | 0 : R(0, 120) | 0); });
   for (let i = 0; i < 230; i++) spawnMob();
   cam = {x:MAP / 2, y:MAP / 2};
 }
@@ -257,13 +258,11 @@ function killMob(m, src) {
   m.dead = 1; const M = MOB[m.k]; burst(m.x, m.y, M.c, M.boss ? 60 : 16, M.boss ? 500 : 220);
   const per = M.boss ? 10 : 5, n = Math.ceil(M.xp / per);
   for (let i = 0; i < n; i++) orbs.push({x:m.x + R(-30, 30) * (M.boss ? 3 : 1), y:m.y + R(-30, 30) * (M.boss ? 3 : 1), v:M.xp / n});
-  if (m.k === 'golem') dropLoot(m.x, m.y, crateLoot());
   if (M.boss) {
-    dropLoot(m.x, m.y, {wt:3});
-    for (let i = 0; i < 2; i++) dropLoot(m.x + R(-60, 60), m.y + R(-60, 60), chestLoot());
+    if (src === me) grantTicket();
     const hunter = src?.name || '誰か';
     feed(hunter + ' がドラゴンを討伐！');
-    msg('ドラゴン討伐', hunter + ' が討伐。レジェンド武器が出現', 2.5);
+    msg('ドラゴン討伐', src === me ? '召喚チケット +1' : hunter + ' が討伐', 2.5);
     bossT = 100;
   }
 }
@@ -273,34 +272,41 @@ function killPlayer(t, src) {
   const kn = src && src.kind === 'pl' ? src.name : src && src.kind === 'mob' ? MOB[src.k].n : '???';
   feedKill(kn, src && src.kind === 'pl' ? CLS[src.cls].col : '#c9c2d6', t.name, src === me || t === me);
   if (src && src.kind === 'pl') { src.kills++; if (src === me) msg('撃破！', t.name + '（Lv' + t.lv + '）を倒した', 1.3); }
-  if (t.wt > 0) dropLoot(t.x, t.y, {wt:t.wt});
-  if (t.armor) dropLoot(t.x + 24, t.y, {a:t.armor});
   const pool = 15 + t.score * .45, n = clamp(Math.ceil(pool / 8), 3, 40);
   for (let i = 0; i < n; i++) orbs.push({x:t.x + R(-50, 50), y:t.y + R(-50, 50), v:pool / n});
   t.deadAt = clock;
   if (t === me) { killedBy = kn; deathRank = 1 + P.filter(p => p.alive && p.score > me.score).length; $('pauseButton').hidden = true; setTimeout(showDeath, 1000); }
 }
 const wl = o => { let s = 0; for (const k in o) s += o[k]; let r = Math.random() * s; for (const k in o) { r -= o[k]; if (r <= 0) return +k; } };
-const crateLoot = () => { const r = Math.random(); return r < .35 ? {pot:1} : r < .85 ? {wt:wl({1:70, 2:24, 3:6})} : {a:1}; };
-const tansuLoot = () => { const r = Math.random(); return r < .5 ? {a:wl({1:55, 2:33, 3:12})} : r < .85 ? {wt:wl({1:45, 2:40, 3:15})} : {pot:1}; };
-const chestLoot = () => Math.random() < .45 ? {a:wl({2:60, 3:40})} : {wt:wl({2:60, 3:40})};
+const crateLoot = () => Math.random() < .7 ? {pot:1} : {a:1};
+const tansuLoot = () => Math.random() < .22 ? {pot:1} : {a:wl({1:55, 2:37, 3:8})};
+const chestLoot = () => ({a:wl({2:65, 3:35})});
 const dropLoot = (x, y, it) => loot.push({x:x + R(-14, 14), y:y + R(-14, 14), it, born:clock});
-const lootName = (it, p = me) => it.wt ? WB[p.cls].names[it.wt] : it.a ? ARM[it.a].n : '回復ポーション';
-const lootCol = it => it.wt ? TIER[it.wt].c : it.a ? ARM[it.a].c : '#ff7a9c';
-function wantLoot(p, it) { if (it.pot) return p.hp < maxHp(p) - 15; if (it.a) return it.a > p.armor; if (it.wt) return it.wt > p.wt; return false; }
+const lootName = it => it.a ? ARM[it.a].n : '回復ポーション';
+const lootCol = it => it.a ? ARM[it.a].c : '#ff7a9c';
+function wantLoot(p, it) { return it.pot ? p.hp < maxHp(p) - 15 : it.a > p.armor; }
 function takeLoot(p, l) {
   const it = l.it; l.dead = 1;
   if (it.pot) { p.hp = Math.min(maxHp(p), p.hp + 45); if (p === me) txt(p.x, p.y, '+45', '#5fef7a'); }
   if (it.a) p.armor = it.a;
-  if (it.wt) { p.wt = it.wt; p.cd = .2; }
-  if (p === me) { msg(lootName(it), it.wt ? TIER[it.wt].n + ' の武器に強化' : it.a ? '防御 -' + ARM[it.a].v * 100 + '%' : '', 1.1); burst(p.x, p.y, lootCol(it), 14, 160, 30); }
+  if (p === me) { msg(lootName(it), it.a ? '防御 -' + ARM[it.a].v * 100 + '%' : '', 1.1); burst(p.x, p.y, lootCol(it), 14, 160, 30); }
 }
 function gainXP(p, v) {
   p.xp += v; p.score += v;
   while (p.xp >= p.next) {
     p.xp -= p.next; p.lv++; p.next = Math.round(25 + p.lv * 13); p.hp = Math.min(maxHp(p), p.hp + 20);
-    if (p === me) { pend++; if (pend === 1) showLvl(); fx.push({k:'lvup', x:p.x, y:p.y, life:.8}); }
-    else { const c = choices(p); if (c.length) learn(p, pick(c)); }
+    const oldRank = p.wt;
+    p.wt = weaponRank(p.lv);
+    if (p === me) {
+      if (p.lv === 3) grantTicket();
+      if (p.wt !== oldRank) msg('武器強化 · ' + weapon(p).name, p.lv === 3 ? '召喚チケット +1' : TIER[p.wt].n, 2);
+      pend++;
+      if (pend === 1) showLvl();
+      fx.push({k:'lvup', x:p.x, y:p.y, life:.8});
+    } else {
+      const picks = choices(p);
+      if (picks.length) learn(p, pick(picks));
+    }
   }
 }
 function choices(p) { const ks = Object.keys(AB).filter(k => (p.ab[k] || 0) < 5); for (let i = ks.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [ks[i], ks[j]] = [ks[j], ks[i]]; } return ks.slice(0, 3); }
@@ -447,11 +453,11 @@ function update(dt) {
     if (p.charge > 0) {
       s *= 3.6; mx = Math.cos(p.dir); my = Math.sin(p.dir);
       for (const t of [...enemiesOf(p, 90), ...boxesNear(p, 80)]) if (!p.hitSet.has(t) && hyp(t.x - p.x, t.y - p.y) < (t.r || 24) + p.r + 14) { p.hitSet.add(t); damage(t, 38 * TIER[p.wt].m, p); burst(t.x, t.y, '#dfe6ef', 8); }
-      fx.push({k:'ghost', x:p.x, y:p.y, cls:p.cls, f:Math.cos(p.dir) < 0, life:.2});
+      fx.push({k:'ghost', x:p.x, y:p.y, skin:p.skin, f:Math.cos(p.dir) < 0, life:.2});
     }
     p.x += mx * s * dt; p.y += my * s * dt; collide(p);
     p.moving = l > .1 || p.dash > 0; p.walk += p.moving ? s * dt * .03 : 0;
-    if (p.dash > 0 && Math.random() < .6) fx.push({k:'ghost', x:p.x, y:p.y, cls:p.cls, f:Math.cos(p.dir) < 0, life:.2});
+    if (p.dash > 0 && Math.random() < .6) fx.push({k:'ghost', x:p.x, y:p.y, skin:p.skin, f:Math.cos(p.dir) < 0, life:.2});
     for (const l2 of loot) if (!l2.dead && near(l2, p, 40) && hyp(l2.x - p.x, l2.y - p.y) < p.r + 18 && wantLoot(p, l2.it)) takeLoot(p, l2);
   }
   for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j]; if (!a.alive || !b.alive || !near(a, b, 40)) continue; const d = hyp(b.x - a.x, b.y - a.y), m = a.r + b.r; if (d < m && d > 0) { const k = (m - d) / 2 / d, dx = (b.x - a.x) * k, dy = (b.y - a.y) * k; a.x -= dx; a.y -= dy; b.x += dx; b.y += dy; } }
@@ -543,7 +549,7 @@ const OV = []; // 高解像度で上に描く文字
 const otext = (x, y, s, col, size = 12, center = true) => OV.push({x, y, s, col, size, center});
 
 function drawChar(p) {
-  const sp = A.chars[p.cls], left = Math.cos(p.dir) < 0, fi = p.moving ? (p.walk | 0) % 4 : 0;
+  const sp = A.chars[p.skin], left = Math.cos(p.dir) < 0, fi = p.moving ? (p.walk | 0) % 4 : 0;
   const x = X(p.x), y = Y(p.y), bob = p.moving && fi % 2 ? -1 : 0;
   shadow(p.x, p.y, 18);
   if (p === me) pixRing(x, y + 1, 10, '#dcff57', .38);
@@ -619,9 +625,9 @@ function drawLoot(l) {
   // 光の柱
   bx.globalAlpha = .28 + Math.sin(clock * 5 + l.x) * .08; bx.fillStyle = col; bx.fillRect(x - 1, y - 30, 3, 28); bx.globalAlpha = .5; bx.fillRect(x, y - 30, 1, 28); bx.globalAlpha = 1;
   pixRing(x, y, 6, col, .5);
-  const img = it.wt ? A.weapons[me.cls][it.wt] : it.a ? A.armor[it.a] : A.potion;
+  const img = it.a ? A.armor[it.a] : A.potion;
   bx.drawImage(img, x - (img.width >> 1), y - img.height - 3 + bob);
-  if (me.alive && near(l, me, 300)) OV.push({k:'loot', x, y:y - img.height - 6 + bob, s:lootName(it) + (it.wt ? ' ★' + (it.wt + 1) : ''), col});
+  if (me.alive && near(l, me, 300)) OV.push({k:'loot', x, y:y - img.height - 6 + bob, s:lootName(it), col});
 }
 
 function draw() {
@@ -677,7 +683,7 @@ function draw() {
       const f = o;
       if (f.k === 'p') { bx.globalAlpha = Math.min(1, f.life * 2); bx.fillStyle = f.col; bx.fillRect(X(f.x), Y(f.y, f.z), f.sz, f.sz); bx.globalAlpha = 1; }
       if (f.k === 'nade') { shadow(f.x, f.y, 4); bx.drawImage(A.nade, X(f.x) - 2, Y(f.y, f.z + 10) - 2); }
-      if (f.k === 'ghost') { const sp = A.chars[f.cls]; bx.globalAlpha = f.life * 2.2; const img = (f.f ? sp.WL : sp.WR)[0]; bx.drawImage(img, X(f.x) - img.width / 2, Y(f.y) - img.height); bx.globalAlpha = 1; }
+      if (f.k === 'ghost') { const sp = A.chars[f.skin]; bx.globalAlpha = f.life * 2.2; const img = (f.f ? sp.WL : sp.WR)[0]; bx.drawImage(img, X(f.x) - img.width / 2, Y(f.y) - img.height); bx.globalAlpha = 1; }
       if (f.k === 'flash') { bx.fillStyle = '#fff6b0'; bx.fillRect(X(f.x) - 1, Y(f.y, 28) - 1, 3, 3); }
       if (f.k === 'arc') { const n = 18, cx = X(f.x), cy = Y(f.y, 22), r = f.r * S; bx.fillStyle = f.col; bx.globalAlpha = f.life / .16; for (let i = 0; i <= n; i++) { const a = f.a - f.arc + 2 * f.arc * i / n; for (let t = 0; t < 3; t++) bx.fillRect(Math.round(cx + Math.cos(a) * (r - t * 1.5)), Math.round(cy + Math.sin(a) * (r - t * 1.5) * K), 1, 1); } bx.globalAlpha = 1; }
     }
@@ -723,7 +729,7 @@ const DASH_URL = A.url(A.glyph('dash', 14, '#f6d9a0'));
 const WEP_URL = {}; for (const k in CLS) WEP_URL[k] = A.weapons[k].map(A.url);
 const ARM_URL = [null, ...[1, 2, 3].map(i => A.url(A.armor[i]))];
 const PORT_URL = {}, FULL_URL = {};
-for (const cls in CLS) {
+for (const cls in A.chars) {
   const sprite = A.chars[cls].R[0];
   const portrait = A.mk(16, 16);
   portrait.getContext('2d').drawImage(sprite, 3, 0, 16, 16, 0, 0, 16, 16);
@@ -769,9 +775,9 @@ function hud(dt) {
   const c = CLS[me.cls], mh = maxHp(me), w = weapon(me);
   setCd($('bSkill'), clamp(me.scd / (c.skc * (1 - .12 * (me.ab.cool || 0))), 0, 1), me.scd);
   setCd($('bDash'), clamp(me.dcd / 2.4, 0, 1), me.dcd);
-  const s = [Math.ceil(me.hp), mh, me.lv, Math.floor(me.xp), me.armor, Math.floor(me.score), me.wt, me.cls, me.name, me.kills].join();
+  const s = [Math.ceil(me.hp), mh, me.lv, Math.floor(me.xp), me.armor, Math.floor(me.score), me.wt, me.skin, me.name, me.kills].join();
   if (s === hc) return; hc = s;
-  $('nm').textContent = me.name; $('lv').textContent = 'Lv' + me.lv; $('portI').src = PORT_URL[me.cls];
+  $('nm').textContent = me.name; $('lv').textContent = 'Lv' + me.lv; $('portI').src = PORT_URL[me.skin];
   const hr = clamp(me.hp / mh, 0, 1); $('hpB').style.width = hr * 100 + '%'; $('hpBar').classList.toggle('low', hr < .3);
   $('hpT').textContent = Math.max(0, Math.ceil(me.hp)) + '/' + mh;
   $('xpB').style.width = clamp(me.xp / me.next, 0, 1) * 100 + '%';
@@ -801,15 +807,84 @@ $('lvl').addEventListener('click', e => { const b = e.target.closest('button'); 
 /* ---------- ロビー ---------- */
 let myCls = 'mage';
 try { const sv = JSON.parse(localStorage.getItem('magigun') || '{}'); if (sv.name) $('name').value = sv.name; if (CLS[sv.cls]) myCls = sv.cls; } catch (e) {}
+/* ---------- コレクション ---------- */
+const costumes = Object.entries(A.costumes);
+const profile = {tickets:2, unlocked:[], equipped:{}};
+try {
+  const saved = JSON.parse(localStorage.getItem('magigun-collection') || '{}');
+  if (Number.isSafeInteger(saved.tickets) && saved.tickets >= 0) profile.tickets = saved.tickets;
+  if (Array.isArray(saved.unlocked)) profile.unlocked = costumes.filter(([id]) => saved.unlocked.includes(id)).map(([id]) => id);
+  for (const [id, costume] of costumes) {
+    if (profile.unlocked.includes(id) && saved.equipped?.[costume.cls] === id) profile.equipped[costume.cls] = id;
+  }
+} catch {}
+function refreshTickets() {
+  $('homeTickets').textContent = profile.tickets + '枚';
+  $('ticketCount').textContent = profile.tickets + '枚';
+  $('drawCostume').disabled = profile.tickets === 0 || profile.unlocked.length === costumes.length;
+}
+function saveProfile() {
+  try { localStorage.setItem('magigun-collection', JSON.stringify(profile)); } catch {}
+  refreshTickets();
+}
+function grantTicket() { profile.tickets++; saveProfile(); }
+const equippedSkin = cls => profile.equipped[cls] || cls;
+function renderCollection() {
+  refreshTickets();
+  $('costumeList').innerHTML = Object.entries(CLS).map(([cls, data]) => {
+    const options = [[cls, {name:'標準衣装', color:data.col}], ...costumes.filter(([, costume]) => costume.cls === cls)];
+    const cards = options.map(([id, costume]) => {
+      const owned = id === cls || profile.unlocked.includes(id);
+      const selected = equippedSkin(cls) === id;
+      return `<button class="costume" data-skin="${id}" data-cls="${cls}" style="--skin:${costume.color}" aria-pressed="${selected}" ${owned ? '' : 'disabled'}><img src="${FULL_URL[id]}" alt=""><strong>${costume.name}</strong><small>${selected ? '装備中' : owned ? '装備する' : '未入手'}</small></button>`;
+    });
+    return `<section><h2>${data.n}</h2><div>${cards.join('')}</div></section>`;
+  }).join('');
+}
+$('openCollection').onclick = () => {
+  $('drawResult').textContent = profile.unlocked.length === costumes.length ? 'すべての外見を入手済み' : '';
+  renderCollection();
+  $('home').hidden = true;
+  $('collection').hidden = false;
+  $('closeCollection').focus();
+};
+$('closeCollection').onclick = () => {
+  $('collection').hidden = true;
+  $('home').hidden = false;
+  $('openCollection').focus();
+};
+$('drawCostume').onclick = () => {
+  const available = costumes.filter(([id]) => !profile.unlocked.includes(id));
+  if (profile.tickets <= 0 || !available.length) return;
+  const [id, costume] = pick(available);
+  profile.tickets--;
+  profile.unlocked.push(id);
+  saveProfile();
+  renderCollection();
+  $('drawResult').innerHTML = `<img src="${FULL_URL[id]}" alt=""> ${costume.name}を入手！`;
+};
+$('costumeList').onclick = e => {
+  const button = e.target.closest('button[data-skin]');
+  if (!button || button.disabled) return;
+  const {skin, cls} = button.dataset;
+  if (skin === cls) delete profile.equipped[cls];
+  else profile.equipped[cls] = skin;
+  saveProfile();
+  renderCollection();
+  $('costumeList').querySelector(`[data-skin="${skin}"]`)?.focus();
+};
+
 function buildClassCards() {
   const pips = v => [1, 2, 3, 4, 5].map(i => `<u class="${i <= v ? 'on' : ''}"></u>`).join('');
-  $('cls2').innerHTML = Object.entries(CLS).map(([k, c]) => `<button data-k="${k}" class="pf" style="--class-color:${c.col}" aria-pressed="${k === myCls}"><img class="cimg" src="${FULL_URL[k]}" alt=""><span class="ct"><b>${c.n}</b><img class="cw" src="${WEP_URL[k][0]}" alt=""></span><span class="bars"><span>体力</span><i>${pips(c.st[0])}</i><span>火力</span><i>${pips(c.st[2])}</i><span>射程</span><i>${pips(c.st[3])}</i></span></button>`).join('');
+  $('cls2').innerHTML = Object.entries(CLS).map(([k, c]) => `<button data-k="${k}" class="pf" style="--class-color:${c.col}" aria-pressed="${k === myCls}"><img class="cimg" src="${FULL_URL[equippedSkin(k)]}" alt=""><span class="ct"><b>${c.n}</b><img class="cw" src="${WEP_URL[k][0]}" alt=""></span><span class="bars"><span>体力</span><i>${pips(c.st[0])}</i><span>火力</span><i>${pips(c.st[2])}</i><span>射程</span><i>${pips(c.st[3])}</i></span></button>`).join('');
   setHero();
 }
 $('cls2').onclick = e => { const b = e.target.closest('button'); if (!b) return; myCls = b.dataset.k; [...$('cls2').children].forEach(x => x.setAttribute('aria-pressed', x === b)); setHero(); };
 function setHero() {
   const c = CLS[myCls];
-  heroC.style.setProperty('--class-color', c.col);
+  const costume = A.costumes[equippedSkin(myCls)];
+  heroC.style.setProperty('--class-color', costume?.color || c.col);
+  $('equippedCostume').textContent = costume ? '装備中 · ' + costume.name : '装備中 · 標準衣装';
   $('cRole').textContent = c.role; $('cName').textContent = c.n; $('cDesc').textContent = c.d;
   $('cWeps').innerHTML = WEP_URL[myCls].map((u, i) => `<span style="--rc:${TIER[i].c}"><img src="${u}" alt=""><em>${esc(WB[myCls].names[i])}</em></span>`).join('');
 }
@@ -823,7 +898,7 @@ function drawHero(t) {
   bx.fillStyle = '#ffcf4a'; for (let i = 0; i < 40; i++) { const a = rot + i / 40 * TAU; bx.fillRect(Math.round(cx + Math.cos(a) * 30), Math.round(gy + Math.sin(a) * 30 * .35), 1, 1); }
   for (let i = 0; i < 5; i++) { const a1 = rot + i * TAU * 2 / 5, a2 = rot + (i + 1) * TAU * 2 / 5; pixLine(cx + Math.cos(a1) * 24, gy + Math.sin(a1) * 24 * .35, cx + Math.cos(a2) * 24, gy + Math.sin(a2) * 24 * .35, '#e09a1f'); }
   for (let i = 0; i < 10; i++) { const ph = (t * .4 + i / 10) % 1, a = i * 2.4; bx.globalAlpha = 1 - ph; bx.fillStyle = '#ffe08a'; bx.fillRect(Math.round(cx + Math.cos(a) * 26), Math.round(gy - ph * 40), 1, 1); } bx.globalAlpha = 1;
-  const img = A.chars[myCls].R[0], bob = reducedMotion.matches ? 0 : Math.round(Math.sin(t * 2.5));
+  const img = A.chars[equippedSkin(myCls)].R[0], bob = reducedMotion.matches ? 0 : Math.round(Math.sin(t * 2.5));
   bx.fillStyle = 'rgba(0,0,0,.35)'; bx.fillRect(cx - 6, gy - 1, 12, 2);
   const wimg = A.weapons[myCls][0];
   bx.imageSmoothingEnabled = false;
@@ -840,7 +915,7 @@ function start() {
   clearInput();
   const name = ($('name').value || '').trim().slice(0, 10) || 'ななし';
   try { localStorage.setItem('magigun', JSON.stringify({name, cls:myCls})); } catch (e) {}
-  me.name = name; spawnPlayer(me, myCls); pend = 0; $('lvl').hidden = true; drawAbil(); hc = '';
+  me.name = name; spawnPlayer(me, myCls); me.skin = equippedSkin(myCls); pend = 0; $('lvl').hidden = true; drawAbil(); hc = '';
   cam.x = me.x; cam.y = me.y; playT = 0; $('hint').classList.remove('off');
   bul = bul.filter(b => b.own !== me);
   fx = fx.filter(f => f.src !== me);
@@ -857,7 +932,7 @@ function start() {
   $('menu').hidden = true;
   $('pauseButton').hidden = false;
   resize();
-  msg(CLS[myCls].n + ' 出撃', '箱やタンスから武器の強化を集めよう', 1.8);
+  msg(CLS[myCls].n + ' 出撃', '敵を倒してLv3・6・10で武器を強化', 1.8);
 }
 function showDeath() {
   const t = Math.floor(clock - me.born);
@@ -870,12 +945,14 @@ function showPreparation() {
   if ($('prepare').disabled) return;
   $('home').hidden = true;
   $('menu').hidden = false;
+  buildClassCards();
   $('start').focus();
 }
 $('prepare').onclick = showPreparation;
 $('homeBack').onclick = () => {
   $('menu').hidden = true;
   $('home').hidden = false;
+  refreshTickets();
   $('prepare').focus();
 };
 $('fs').onclick = async () => { try { if (!document.fullscreenElement) { await document.documentElement.requestFullscreen(); try { await screen.orientation.lock('landscape'); } catch (e) {} } else await document.exitFullscreen(); } catch (e) { msg('全画面にできません', 'ホーム画面に追加すると全画面で遊べます', 2); } };
@@ -910,6 +987,7 @@ cv.addEventListener('lostpointercapture', up);
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
   if (e.isComposing) return;
+  if (e.key === 'Escape' && !$('collection').hidden) { $('closeCollection').click(); return; }
   if (e.key === 'Escape' && !$('pauseButton').hidden && !e.repeat) { setPaused($('pause').hidden); return; }
   if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') start(); return; }
   if (e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
@@ -944,7 +1022,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) clear
 let last = 0, playT = 0;
 function loop(t) {
   const dt = Math.min(.033, (t - last) / 1000 || 0); last = t;
-  const playing = $('home').hidden && $('menu').hidden && $('pause').hidden && $('rot').hidden;
+  const playing = $('collection').hidden && $('home').hidden && $('menu').hidden && $('pause').hidden && $('rot').hidden;
   if (playing) {
     update(dt);
     draw();
@@ -964,5 +1042,7 @@ draw();
 hud(0);
 $('startupStatus').hidden = true;
 $('prepare').disabled = false;
+$('openCollection').disabled = false;
+refreshTickets();
 requestAnimationFrame(t => { last = t; loop(t); });
 })();

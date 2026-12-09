@@ -67,12 +67,26 @@ const CH = {
     '...kHHkAAkbbbbkAAkkk', '...kHHkaaakAAkaaAk', '...kHHHkAAaaaAAk', '..kHHHkAAkkkAAk',
     '..kHHkAaAk.kAaAk', '..kkkkaaAk.kaAAk', '......kAAk.kAAAkk', '......kkkk.kkkkkk']},
 };
-const chars = {};
-for (const [k, d] of Object.entries(CH)) {
-  const rows = pad(d.rows, 24), pal = {...BASE, ...d.pal};
-  const fr = [rows, stepRows(rows, 0), rows, stepRows(rows, 1)].map(r => spr(r, pal));
-  chars[k] = {R:fr, L:fr.map(flip), WR:fr.map(f => tint(f, '#ffffff')), WL:fr.map(f => tint(flip(f), '#ffffff'))};
+const costumes = {
+  aurora: {cls:'mage', name:'極光の魔女', color:'#9eeaff', pal:{a:'#386cac', A:'#292b74', h:'#8ce4fa', H:'#5340a6', n:'#303068', q:'#ecfaff', g:'#cff8ff'}},
+  ember: {cls:'mage', name:'熾火の魔女', color:'#ffb77a', pal:{a:'#51414e', A:'#291e2a', h:'#ffad62', H:'#8c4031', n:'#31242d', q:'#fff1a1', g:'#ed8146'}},
+  moon: {cls:'sage', name:'月影の賢者', color:'#c2b2ff', pal:{a:'#8078af', A:'#493e71', h:'#39304b', H:'#231e3c', x:'#e5d8fc', q:'#f5e8ff', b:'#c9a0ff'}},
+  dawn: {cls:'sage', name:'黎明の賢者', color:'#ffe19b', pal:{a:'#fff1c0', A:'#bb7552', h:'#bc5341', H:'#713f47', x:'#fff1a0', q:'#fff8cc', b:'#efb458'}},
+  tundra: {cls:'gunner', name:'白雪の射手', color:'#b4e3ea', pal:{a:'#d7e1e6', A:'#647c8b', h:'#8ba7b3', H:'#4d6475', x:'#5abeff', q:'#e2faff', b:'#8fa8b1', B:'#546776'}},
+  desert: {cls:'gunner', name:'砂海の射手', color:'#f2c695', pal:{a:'#c58f5f', A:'#80503c', h:'#d2a779', H:'#624436', x:'#56b99d', q:'#bbfaad', b:'#a77044', B:'#573c33'}},
+  copper: {cls:'knight', name:'紅銅の騎士', color:'#f6a779', pal:{a:'#d98d5d', A:'#9a4d45', h:'#69445c', H:'#3d3247', x:'#fec382', q:'#fff1ab', b:'#703f57'}},
+  jade: {cls:'knight', name:'翡翠の騎士', color:'#aeead0', pal:{a:'#afecd1', A:'#539a8f', h:'#447c74', H:'#294e53', x:'#ffe28d', q:'#ffffc0', b:'#457568'}},
+};
+function characterFrames({rows, pal}, overrides = {}) {
+  const padded = pad(rows, 24);
+  const palette = {...BASE, ...pal, ...overrides};
+  const frames = [padded, stepRows(padded, 0), padded, stepRows(padded, 1)].map(row => spr(row, palette));
+  const left = frames.map(flip);
+  return {R:frames, L:left, WR:frames.map(f => tint(f, '#ffffff')), WL:left.map(f => tint(f, '#ffffff'))};
 }
+const chars = {};
+for (const [key, data] of Object.entries(CH)) chars[key] = characterFrames(data);
+for (const [key, costume] of Object.entries(costumes)) chars[key] = characterFrames(CH[costume.cls], costume.pal);
 
 /* ---------- 武器（右向き、左端が持ち手） ---------- */
 const WROWS = {
@@ -244,5 +258,5 @@ function roundBtn(r, c1, c2, c3) {
 }
 
 const url = c => c.toDataURL();
-return {mk, spr, flip, tint, scale, pixelize, chars, weapons, mobs, trees, rocks, boxes, potion, gem, armor, fireball, bigfire, icebolt, nade, orb, meteor, star, glyph, tile, roundBtn, url, OUT};
+return {mk, spr, flip, tint, scale, pixelize, chars, costumes, weapons, mobs, trees, rocks, boxes, potion, gem, armor, fireball, bigfire, icebolt, nade, orb, meteor, star, glyph, tile, roundBtn, url, OUT};
 })();

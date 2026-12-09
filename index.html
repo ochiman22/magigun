@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="ui.css?v=8">
+<link rel="stylesheet" href="ui.css?v=9">
 </head>
 <body>
 <div id="game">
@@ -26,8 +26,9 @@
   <div class="home-main">
     <div class="home-copy">
       <h1 id="homeTitle">MAGI<span>GUN</span><small>.io</small></h1>
-      <p>武器を集め、ドラゴンを狩れ。</p>
-      <button id="prepare" class="home-start" disabled>出撃準備 <span aria-hidden="true">↗</span></button>
+      <p>敵を倒して武器を育て、ドラゴンを狩れ。</p>
+      <div class="home-actions"><button id="prepare" class="home-start" disabled>出撃準備 <span aria-hidden="true">↗</span></button>
+      <button id="openCollection" class="collection-link" disabled>キャラコレクション <strong id="homeTickets"></strong></button></div>
       <p id="startupStatus" role="status">読み込み中…</p>
       <button id="retryLoad" class="back" hidden>再読み込み</button>
       <noscript>プレイするにはJavaScriptを有効にしてください。</noscript>
@@ -44,6 +45,23 @@
       <dl class="sp"><div><dt>左側をドラッグ</dt><dd>移動</dd></div><div><dt>右側をドラッグ</dt><dd>狙って攻撃</dd></div><div><dt>右側をタップ</dt><dd>自動照準で攻撃</dd></div></dl>
     </details>
   </footer>
+</section>
+
+<section id="collection" class="ov" aria-labelledby="collectionTitle" hidden>
+  <div class="collection-shell">
+    <header class="collection-header">
+      <button id="closeCollection" class="back">← ホーム</button>
+      <h1 id="collectionTitle">キャラコレクション</h1>
+      <p>4職の外見を集め、出撃時の姿を選べます。</p>
+    </header>
+    <div class="collection-draw">
+      <div><span class="ticket-label">召喚チケット</span><strong id="ticketCount"></strong></div>
+      <button id="drawCostume" class="go">1回召喚 <small>チケット1枚</small></button>
+      <p>初回2枚。対戦でLv3に到達するか、ドラゴンを討伐すると1枚獲得。</p>
+      <div id="drawResult" role="status"></div>
+    </div>
+    <div class="collection-list" id="costumeList"></div>
+  </div>
 </section>
 
 <div id="me" class="pf">
@@ -85,7 +103,7 @@
     <h1 class="logo">出撃準備</h1>
     <div class="deadT" id="deadT" hidden></div>
     <div class="dead" id="stats" hidden></div>
-    <div class="stage"><canvas id="heroC" width="96" height="64"></canvas><div class="cinfo"><div class="role" id="cRole"></div><h2 id="cName"></h2><p id="cDesc"></p><div class="weps" id="cWeps"></div></div></div>
+    <div class="stage"><canvas id="heroC" width="96" height="64"></canvas><div class="cinfo"><div class="role" id="cRole"></div><h2 id="cName"></h2><p id="cDesc"></p><p id="equippedCostume"></p><div class="weps" id="cWeps"></div></div></div>
   </div>
   <div class="pick pf">
     <label for="name">プレイヤー名</label>
@@ -112,7 +130,7 @@
   });
   document.getElementById('retryLoad').onclick = () => location.reload();
 </script>
-<script src="sprites.js?v=8" defer></script>
-<script src="game.js?v=8" defer></script>
+<script src="sprites.js?v=9" defer></script>
+<script src="game.js?v=9" defer></script>
 </body>
 </html>

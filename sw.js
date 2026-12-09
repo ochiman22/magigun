@@ -1,9 +1,9 @@
 // バージョン付きの素材をまとめて保存し、HTMLと互換性のあるファイルを使う。
-const CACHE = 'magigun-v8';
+const CACHE = 'magigun-v9';
 const scope = new URL(self.registration.scope);
 const page = new URL('index.html', scope).href;
 const assets = [
-  'game.js?v=8', 'sprites.js?v=8', 'ui.css?v=8', 'manifest.webmanifest',
+  'game.js?v=9', 'sprites.js?v=9', 'ui.css?v=9', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png',
 ].map(path => new URL(path, scope).href);
 
