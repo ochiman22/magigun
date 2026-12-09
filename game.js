@@ -6,7 +6,7 @@ const TAU = Math.PI * 2, MAP = 9000, K = 0.62, S = 0.23;
 const R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 const hyp = Math.hypot, ang = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const FONT = '"DotGothic16","M PLUS 1p",monospace';
+const FONT = 'system-ui, sans-serif';
 
 /* ---------- データ ---------- */
 const CLS = {
@@ -62,7 +62,6 @@ function resize() {
   // 1ドット＝デバイスの整数ピクセル。縦におよそ290ドット見える遠めのカメラ
   NPX = Math.max(2, Math.round(VH * dpr / 290)); PX = NPX / dpr;
   BW = Math.ceil(VW * dpr / NPX); BH = Math.ceil(VH * dpr / NPX); buf.width = BW; buf.height = BH; bx = buf.getContext('2d'); bx.imageSmoothingEnabled = false;
-  document.documentElement.style.setProperty('--p', (VH >= 700 ? 3 : 2) + 'px'); document.documentElement.classList.toggle('short', VH < 520);
   $('rot').hidden = !(matchMedia('(pointer:coarse)').matches && VH > VW && !rotOk);
 }
 addEventListener('resize', resize); resize();
@@ -136,7 +135,7 @@ function buildGround() {
   groundC = A.mk(W, H); const g = groundC.getContext('2d'), img = g.createImageData(W, H), d = img.data;
   const GS = 22, gw = Math.ceil(W / GS) + 2, gh = Math.ceil(H / GS) + 2, nz = new Float32Array(gw * gh).map(() => Math.random());
   const nz2 = new Float32Array(gw * gh).map(() => Math.random());
-  const C = [[78, 154, 58], [92, 168, 67], [104, 182, 76], [139, 179, 87], [70, 140, 52]];
+  const C = [[58, 100, 74], [66, 112, 78], [76, 123, 84], [96, 129, 88], [48, 90, 69]];
   for (let y = 0; y < H; y++) {
     const fy = y / GS, iy = fy | 0, ty = fy - iy, sy = ty * ty * (3 - 2 * ty);
     for (let x = 0; x < W; x++) {
@@ -151,8 +150,8 @@ function buildGround() {
   }
   g.putImageData(img, 0, 0);
   // 草の房と花
-  for (let i = 0; i < 9000; i++) { const x = R(0, W) | 0, y = R(0, H) | 0; g.fillStyle = '#4e9a3a'; g.fillRect(x, y, 1, 2); g.fillRect(x + 2, y, 1, 2); g.fillStyle = '#7ccb5c'; g.fillRect(x + 1, y - 1, 1, 3); }
-  for (let i = 0; i < 2600; i++) { const x = R(0, W) | 0, y = R(0, H) | 0; g.fillStyle = '#3f8a30'; g.fillRect(x, y + 1, 1, 2); g.fillStyle = pick(['#ffffff', '#ffe066', '#ff8fb0', '#a8c8ff']); g.fillRect(x, y, 1, 1); }
+  for (let i = 0; i < 9000; i++) { const x = R(0, W) | 0, y = R(0, H) | 0; g.fillStyle = '#39694d'; g.fillRect(x, y, 1, 2); g.fillRect(x + 2, y, 1, 2); g.fillStyle = '#65996b'; g.fillRect(x + 1, y - 1, 1, 3); }
+  for (let i = 0; i < 2600; i++) { const x = R(0, W) | 0, y = R(0, H) | 0; g.fillStyle = '#345f49'; g.fillRect(x, y + 1, 1, 2); g.fillStyle = pick(['#ffffff', '#ffe066', '#ff8fb0', '#a8c8ff']); g.fillRect(x, y, 1, 1); }
   // 土の道
   for (const [a, b] of paths) {
     const x0 = a.x * S, y0 = a.y * K * S, x1 = b.x * S, y1 = b.y * K * S, n = Math.ceil(hyp(x1 - x0, y1 - y0));
@@ -193,12 +192,15 @@ function spawnPlayer(p, cls) {
   p.hp = maxHp(p); return p;
 }
 const mkPlayer = (name, bot) => ({kind:'pl', id:Math.random(), name, bot});
-function spawnMob(k) {
+function spawnMob(k, around) {
   k = k || (Math.random() < .08 ? 'golem' : Math.random() < .2 ? 'skel' : Math.random() < .45 ? 'bat' : 'slime');
   const M = MOB[k];
   for (let j = 0; j < 30; j++) {
-    const x = R(150, MAP - 150), y = R(150, MAP - 150);
-    if (!freeAt(x, y, M.r + 6) || P.some(q => q.alive && !q.bot && hyp(q.x - x, q.y - y) < 750)) continue;
+    const angle = R(0, TAU), distance = R(260, 440);
+    const x = around ? around.x + Math.cos(angle) * distance : R(150, MAP - 150);
+    const y = around ? around.y + Math.sin(angle) * distance : R(150, MAP - 150);
+    if (x < 80 || y < 80 || x > MAP - 80 || y > MAP - 80 || !freeAt(x, y, M.r + 6)) continue;
+    if (around ? mobs.some(m => hyp(m.x - x, m.y - y) < 75) : P.some(q => q.alive && !q.bot && hyp(q.x - x, q.y - y) < 750)) continue;
     const m = {kind:'mob', k, x, y, r:M.r, hp:M.hp, max:M.hp, cd:R(0, 1), slow:0, flash:0, wx:x, wy:y, ph:R(0, TAU), hx:x, hy:y, face:1};
     mobs.push(m); return m;
   }
@@ -220,6 +222,7 @@ function feedKill(kn, kc, vn, mine) { feedEl(d => { const a = document.createEle
 const txt = (x, y, s, col, big) => fx.push({k:'txt', x, y, z:60, s, col, big, life:.8});
 function burst(x, y, col, n = 10, sp = 220, z = 20) { for (let i = 0; i < n; i++) { const a = R(0, TAU), v = R(40, sp); fx.push({k:'p', x, y, z, vz:R(60, 260), vx:Math.cos(a) * v, vy:Math.sin(a) * v, col, sz:Math.random() < .3 ? 2 : 1, life:R(.3, .7)}); } }
 const near = (a, b, d) => Math.abs(a.x - b.x) < d && Math.abs(a.y - b.y) < d;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let shake = 0;
 
 /* ---------- 戦闘 ---------- */
@@ -228,6 +231,7 @@ function nearest(p, rng, list) { let b = null, bd = rng; for (const t of list ||
 const boxesNear = (p, r) => query(p.x - r, p.y - r, p.x + r, p.y + r).filter(o => o.t === 'box');
 
 function damage(t, a, src) {
+  if (t.dead) return;
   if (t.kind === 'pl') { if (!t.alive || t.spawn > 0 || t.dash > 0 || t.charge > 0) return; a *= 1 - (ARM[t.armor]?.v || 0); }
   if (t.kind === 'mob' && src && src.kind === 'mob') return;
   if (src && src.kind === 'pl') { a *= dmul(src); if (src.spawn > 0) src.spawn = 0; }
@@ -247,11 +251,18 @@ function breakBox(b) {
 function killMob(m, src) {
   m.dead = 1; const M = MOB[m.k]; burst(m.x, m.y, M.c, M.boss ? 60 : 16, M.boss ? 500 : 220);
   const per = M.boss ? 10 : 5, n = Math.ceil(M.xp / per);
-  for (let i = 0; i < n; i++) orbs.push({x:m.x + R(-30, 30) * (M.boss ? 3 : 1), y:m.y + R(-30, 30) * (M.boss ? 3 : 1), v:Math.min(per, M.xp)});
+  for (let i = 0; i < n; i++) orbs.push({x:m.x + R(-30, 30) * (M.boss ? 3 : 1), y:m.y + R(-30, 30) * (M.boss ? 3 : 1), v:M.xp / n});
   if (m.k === 'golem') dropLoot(m.x, m.y, crateLoot());
-  if (M.boss) { for (let i = 0; i < 3; i++) dropLoot(m.x + R(-60, 60), m.y + R(-60, 60), chestLoot()); feed((src?.name || '誰か') + ' がドラゴンを討伐！'); msg('ドラゴン討伐', (src?.name || '誰か') + ' がやった', 2); bossT = 100; }
+  if (M.boss) {
+    dropLoot(m.x, m.y, {wt:3});
+    for (let i = 0; i < 2; i++) dropLoot(m.x + R(-60, 60), m.y + R(-60, 60), chestLoot());
+    const hunter = src?.name || '誰か';
+    feed(hunter + ' がドラゴンを討伐！');
+    msg('ドラゴン討伐', hunter + ' が討伐。レジェンド武器が出現', 2.5);
+    bossT = 100;
+  }
 }
-let killedBy = '';
+let killedBy = '', deathRank = 0;
 function killPlayer(t, src) {
   t.alive = false; t.hp = 0; burst(t.x, t.y, CLS[t.cls].col, 30, 320);
   const kn = src && src.kind === 'pl' ? src.name : src && src.kind === 'mob' ? MOB[src.k].n : '???';
@@ -262,7 +273,7 @@ function killPlayer(t, src) {
   const pool = 15 + t.score * .45, n = clamp(Math.ceil(pool / 8), 3, 40);
   for (let i = 0; i < n; i++) orbs.push({x:t.x + R(-50, 50), y:t.y + R(-50, 50), v:pool / n});
   t.deadAt = clock;
-  if (t === me) { killedBy = kn; setTimeout(showDeath, 1200); }
+  if (t === me) { killedBy = kn; deathRank = 1 + P.filter(p => p.alive && p.score > me.score).length; $('pauseButton').hidden = true; setTimeout(showDeath, 1000); }
 }
 const wl = o => { let s = 0; for (const k in o) s += o[k]; let r = Math.random() * s; for (const k in o) { r -= o[k]; if (r <= 0) return +k; } };
 const crateLoot = () => { const r = Math.random(); return r < .35 ? {pot:1} : r < .85 ? {wt:wl({1:70, 2:24, 3:6})} : {a:1}; };
@@ -386,13 +397,13 @@ function botThink(p) {
 }
 
 /* ---------- 入力 ---------- */
-const keys = {}, inp = {mx:0, my:0, ax:0, ay:0, fire:false, auto:false};
+const keys = {}, inp = {mx:0, my:0, ax:0, ay:0, fire:false, tap:false, auto:false};
 let mouse = null; const sticks = {};
 
 /* ---------- 更新 ---------- */
 function update(dt) {
   clock += dt; shake = Math.max(0, shake - dt * 20); bossT -= dt;
-  if (bossT <= 0 && !mobs.some(m => m.k === 'dragon')) { const m = spawnMob('dragon'); bossT = 9999; if (m) { msg('ドラゴン出現！', 'ミニマップの赤い印', 2.2); feed('ドラゴンが現れた'); } }
+  if (bossT <= 0 && !mobs.some(m => m.k === 'dragon')) { const m = spawnMob('dragon'); bossT = m ? 0 : 1; if (m) { msg('ドラゴン出現！', 'ミニマップの赤い印', 2.2); feed('ドラゴンが現れた'); } }
   for (const q of respawnQ) if (clock > q.at && !q.done && P.every(p => !p.alive || hyp(p.x - q.h.x, p.y - q.h.y) > 120)) { placeBox(q.h.k, q.h.x, q.h.y, q.bld); q.done = 1; }
   respawnQ = respawnQ.filter(q => !q.done);
   for (const p of P) if (p.bot && !p.alive && clock - p.deadAt > 5) { spawnPlayer(p, pick(Object.keys(CLS))); if (Math.random() < .4) gainXP(p, R(0, 300) | 0); }
@@ -405,8 +416,9 @@ function update(dt) {
     if (!p.bot) {
       mx = (keys.d ? 1 : 0) - (keys.a ? 1 : 0) + inp.mx; my = (keys.s ? 1 : 0) - (keys.w ? 1 : 0) + inp.my;
       if (mouse) { const wx = cam.x + (mouse.x / PX - BW / 2) / S, wy = (cam.y * K + (mouse.y / PX - BH / 2) / S + 30) / K; p.dir = Math.atan2(wy - p.y, wx - p.x); p.aimD = hyp(wx - p.x, wy - p.y); }
-      if (inp.fire) {
-        if (inp.auto) { const w = weapon(p), t = nearest(p, w.melee ? 220 : 560) || nearest(p, 300, boxesNear(p, 300)); if (t) { p.dir = ang(p, t); p.aimD = hyp(t.x - p.x, t.y - p.y); } }
+      if (inp.fire || inp.tap) {
+        inp.tap = false;
+        if (inp.auto) { const w = weapon(p), range = w.melee ? w.rng + p.r + 26 : w.rng || w.spd * w.life; const t = nearest(p, range) || nearest(p, range, boxesNear(p, range)); if (t) { p.dir = ang(p, t); p.aimD = hyp(t.x - p.x, t.y - p.y); } }
         else if (inp.ax || inp.ay) { p.dir = Math.atan2(inp.ay, inp.ax); p.aimD = 380; }
         attack(p);
       }
@@ -442,10 +454,35 @@ function update(dt) {
     const M = MOB[m.k]; m.cd -= dt; m.slow -= dt; m.flash -= dt;
     let t = null, bd = M.ag; for (const q of P) { if (!q.alive || !near(q, m, M.ag)) continue; const d = hyp(q.x - m.x, q.y - m.y); if (d < bd) { bd = d; t = q; } }
     let tx = m.wx, ty = m.wy, sp = M.spd * (m.slow > 0 ? .45 : 1);
-    if (t) {
+    if (m.slam) {
+      sp = 0;
+      m.slam.time -= dt;
+      if (m.slam.time <= 0) {
+        const {x, y, r} = m.slam;
+        boom(x, y, r, 34, m);
+        m.slam = null;
+        m.cd = m.hp < m.max * .45 ? 1.3 : 2.2;
+      }
+    } else if (t) {
       tx = t.x; ty = t.y;
       if (M.shoot) { if (bd < 260) { const a = ang(t, m); tx = m.x + Math.cos(a) * 100; ty = m.y + Math.sin(a) * 100; } else if (bd < 380) sp = 0; if (m.cd <= 0 && bd < 420) { shoot(m, m.x, m.y, ang(m, t) + R(-.06, .06), {spd:520, life:.9, dmg:M.dmg, r:4, kind:'arrow'}); m.cd = 1.5; } }
-      else if (M.boss) { if (m.cd <= 0) { const a = ang(m, t); for (let k = -2; k <= 2; k++) shoot(m, m.x, m.y, a + k * .18, {spd:420, life:1.6, dmg:22, r:13, boom:60, kind:'dragonfire'}); m.cd = 2.2; } if (bd < m.r + t.r + 8 && (m.bite || 0) < clock) { damage(t, M.dmg, m); m.bite = clock + 1; } }
+      else if (M.boss) {
+        if (m.cd <= 0 && bd < 580) {
+          m.face = t.x < m.x ? -1 : 1;
+          sp = 0;
+          if (m.lastAttack !== 'slam') {
+            const duration = m.hp < m.max * .45 ? .85 : 1.15;
+            m.slam = {x:t.x, y:t.y, r:m.hp < m.max * .45 ? 215 : 175, duration, time:duration};
+            m.lastAttack = 'slam';
+          } else {
+            const a = ang(m, t);
+            for (let k = -2; k <= 2; k++) shoot(m, m.x, m.y, a + k * .21, {spd:420, life:1.6, dmg:22, r:13, boom:60, kind:'dragonfire'});
+            m.lastAttack = 'fire';
+            m.cd = 2.4;
+          }
+        }
+        if (bd < m.r + t.r + 8 && (m.bite || 0) < clock) { damage(t, M.dmg, m); m.bite = clock + 1; }
+      }
       else if (bd < m.r + t.r + 6 && m.cd <= 0) { damage(t, M.dmg, m); m.cd = .9; }
     } else { sp *= .45; if (hyp(tx - m.x, ty - m.y) < 20) { m.wx = clamp(m.hx + R(-300, 300), 50, MAP - 50); m.wy = clamp(m.hy + R(-300, 300), 50, MAP - 50); } }
     const a = Math.atan2(ty - m.y, tx - m.x); if (sp > 0) m.face = Math.cos(a) < 0 ? -1 : 1;
@@ -584,18 +621,26 @@ function drawLoot(l) {
 function draw() {
   if (me.alive) { cam.x += (me.x - cam.x) * .15; cam.y += (me.y - cam.y) * .15; }
   else cam.x += Math.sin(clock * .1) * .6;
-  const sx = shake > .5 ? Math.round(R(-shake, shake)) : 0, sy = shake > .5 ? Math.round(R(-shake, shake)) : 0;
+  const sx = shake > .5 && !reducedMotion.matches ? Math.round(R(-shake, shake)) : 0, sy = shake > .5 && !reducedMotion.matches ? Math.round(R(-shake, shake)) : 0;
   OX = Math.round(BW / 2 - cam.x * S) + sx; OY = Math.round(BH / 2 - cam.y * K * S) + sy; OV.length = 0;
   // 海と砂浜
-  bx.fillStyle = '#2b78a0'; bx.fillRect(0, 0, BW, BH);
-  bx.fillStyle = '#4f9ac0'; for (let i = 0; i < 40; i++) { const wx = ((i * 97 + clock * 6) % (BW + 20)) - 10, wy = (i * 53) % BH; bx.fillRect(wx | 0, wy, 4, 1); }
-  bx.fillStyle = '#e6d39a'; bx.fillRect(OX - 6, OY - 5, Math.ceil(MAP * S) + 12, Math.ceil(MAP * K * S) + 10);
-  bx.fillStyle = '#cdb87c'; bx.fillRect(OX - 6, OY + Math.ceil(MAP * K * S) + 3, Math.ceil(MAP * S) + 12, 2);
+  bx.fillStyle = '#244d60'; bx.fillRect(0, 0, BW, BH);
+  bx.fillStyle = '#3a6a79'; for (let i = 0; i < 40; i++) { const wx = ((i * 97 + clock * 6) % (BW + 20)) - 10, wy = (i * 53) % BH; bx.fillRect(wx | 0, wy, 4, 1); }
+  bx.fillStyle = '#b8ae86'; bx.fillRect(OX - 6, OY - 5, Math.ceil(MAP * S) + 12, Math.ceil(MAP * K * S) + 10);
+  bx.fillStyle = '#8d8060'; bx.fillRect(OX - 6, OY + Math.ceil(MAP * K * S) + 3, Math.ceil(MAP * S) + 12, 2);
   // 地面（事前描画から切り出し）
   const gx = Math.max(0, -OX), gy = Math.max(0, -OY), gw = Math.min(groundC.width - gx, BW - Math.max(0, OX)), gh = Math.min(groundC.height - gy, BH - Math.max(0, OY));
   if (gw > 0 && gh > 0) bx.drawImage(groundC, gx, gy, gw, gh, Math.max(0, OX), Math.max(0, OY), gw, gh);
   const hw = BW / S / 2 + 200, hh = BH / S / K / 2 + 200, x0 = cam.x - hw, x1 = cam.x + hw, y0 = cam.y - hh, y1 = cam.y + hh + 300;
   const vis = o => o.x > x0 && o.x < x1 && o.y > y0 && o.y < y1;
+  // ドラゴンの着弾地点と、着弾までの進行を表示
+  for (const m of mobs) if (m.slam && vis(m.slam)) {
+    const {x, y, r, time, duration} = m.slam;
+    const radius = Math.round(r * S);
+    pixDisc(X(x), Y(y), radius, 'rgba(197, 49, 60, .42)');
+    pixRing(X(x), Y(y), radius, '#ff9a83', K, 2);
+    pixDisc(X(x), Y(y), Math.round(radius * (1 - time / duration)), 'rgba(255, 138, 91, .45)');
+  }
   // 地面の上の物
   for (const o of orbs) if (vis(o)) { const g = A.gem[o.v > 9 ? 1 : 0], b = Math.round(Math.sin(clock * 5 + o.x) * 1); bx.drawImage(g, X(o.x) - (g.width >> 1), Y(o.y) - g.height - 1 + b); }
   for (const f of fx) {
@@ -643,7 +688,7 @@ function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
   ctx.drawImage(buf, 0, 0, BW * NPX, BH * NPX);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (me.alive && me.hp / maxHp(me) < .3) { const g = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * .3, VW / 2, VH / 2, Math.max(VW, VH) * .7); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, 'rgba(255,0,0,.3)'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH); }
+  if (me.alive && (me.flash > 0 || me.hp / maxHp(me) < .3)) { const g = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * .3, VW / 2, VH / 2, Math.max(VW, VH) * .7); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, `rgba(231,48,57,${me.flash > 0 ? .46 : .28})`); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH); }
   drawOverlay();
 }
 function outlined(s, x, y, col, size) {
@@ -668,22 +713,20 @@ const ICON_URL = {};
 for (const n of ['skull', 'trophy', 'crown', 'star', 'shield', 'heart']) ICON_URL[n] = A.url(A.pixelize(14, 14, g => { g.drawImage(A.glyph(n, 12, n === 'skull' ? '#ff6a7a' : n === 'heart' ? '#ff5a7a' : n === 'shield' ? '#cfd6de' : '#ffcf4a'), 1, 1); }));
 const TILE_URL = {}; for (const [k, a] of Object.entries(AB)) TILE_URL[k] = A.url(A.tile(a.ic, a.c, a.dk));
 const SK_URL = {}; for (const [k, c] of Object.entries(CLS)) SK_URL[k] = A.url(A.glyph(c.ic, 14));
-const DASH_URL = A.url(A.glyph('dash', 14, '#2a1a00'));
+const DASH_URL = A.url(A.glyph('dash', 14, '#f6d9a0'));
 const WEP_URL = {}; for (const k in CLS) WEP_URL[k] = A.weapons[k].map(A.url);
 const ARM_URL = [null, ...[1, 2, 3].map(i => A.url(A.armor[i]))];
 const PORT_URL = {}; for (const k in CLS) { const c = A.mk(16, 16); c.getContext('2d').drawImage(A.chars[k].R[0], 0, 0); PORT_URL[k] = A.url(c); }
 const FULL_URL = {}; for (const k in CLS) FULL_URL[k] = A.url(A.chars[k].R[0]);
-$('bSkill').style.backgroundImage = `url(${A.url(A.roundBtn(17, '#c9a8ff', '#8a5ae0', '#5228b0'))})`;
-$('bDash').style.backgroundImage = `url(${A.url(A.roundBtn(12, '#ffe8a0', '#ffc42e', '#c0820a'))})`;
 $('dashI').src = DASH_URL;
 document.querySelectorAll('[data-ic]').forEach(e => { e.src = ICON_URL[e.dataset.ic]; });
 
 const mm = $('mm'), mg = mm.getContext('2d');
 function drawMini() {
   const W = mm.width, k = W / MAP;
-  mg.fillStyle = '#4f8f3a'; mg.fillRect(0, 0, W, W);
-  mg.fillStyle = '#467f33'; for (let i = 0; i < W; i += 8) for (let j = (i / 8) % 2 * 8; j < W; j += 16) mg.fillRect(i, j, 8, 8);
-  mg.fillStyle = '#9a7a52'; for (const [a, b] of paths) { const n = 20; for (let i = 0; i <= n; i++) mg.fillRect(Math.round((a.x + (b.x - a.x) * i / n) * k), Math.round((a.y + (b.y - a.y) * i / n) * k), 1, 1); }
+  mg.fillStyle = '#23393c'; mg.fillRect(0, 0, W, W);
+  mg.fillStyle = '#2b4344'; for (let i = 0; i < W; i += 8) for (let j = (i / 8) % 2 * 8; j < W; j += 16) mg.fillRect(i, j, 8, 8);
+  mg.fillStyle = '#748278'; for (const [a, b] of paths) { const n = 20; for (let i = 0; i <= n; i++) mg.fillRect(Math.round((a.x + (b.x - a.x) * i / n) * k), Math.round((a.y + (b.y - a.y) * i / n) * k), 1, 1); }
   for (const b of buildings) { const x = Math.round(b.x0 * k), y = Math.round(b.y0 * k), w = Math.max(2, Math.round((b.x1 - b.x0) * k)), h = Math.max(2, Math.round((b.y1 - b.y0) * k)); mg.fillStyle = A.OUT; mg.fillRect(x - 1, y - 1, w + 2, h + 2); mg.fillStyle = b.col; mg.fillRect(x, y, w, h); }
   const vw = Math.round(BW / S * k), vh = Math.round(BH / S / K * k), vx = Math.round(cam.x * k - vw / 2), vy = Math.round(cam.y * k - vh / 2);
   mg.fillStyle = 'rgba(255,255,255,.6)'; mg.fillRect(vx, vy, vw, 1); mg.fillRect(vx, vy + vh, vw, 1); mg.fillRect(vx, vy, 1, vh); mg.fillRect(vx + vw, vy, 1, vh + 1);
@@ -694,20 +737,23 @@ function drawMini() {
 }
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 const fmt = v => { v = Math.floor(v); return v >= 10000 ? (v / 1000).toFixed(1) + 'k' : String(v); };
-let myRank = 0;
 function drawLB() {
   const s = [...P].filter(p => p.alive).sort((a, b) => b.score - a.score), mi = s.indexOf(me);
-  myRank = mi + 1; $('online').textContent = s.length;
+  $('online').textContent = s.length + '人';
   const row = (p, i) => `<li class="${p === me ? 'me ' : ''}${i < 3 ? 'g' + (i + 1) : ''}"><span class="r">${i === 0 ? `<img class="pi" src="${ICON_URL.crown}" alt="1">` : i + 1}</span><span class="n" style="--cc:${CLS[p.cls].col}">${esc(p.name)}</span><span class="s">${fmt(p.score)}</span></li>`;
   let h = s.slice(0, 8).map(row).join(''); if (mi >= 8) h += row(me, mi);
   $('lbl').innerHTML = h;
 }
-const stars = n => '★'.repeat(n + 1) + '<i>' + '★'.repeat(3 - n) + '</i>';
 let hc = '';
 function hud(dt) {
   lbT -= dt; mmT -= dt;
   if (lbT <= 0) { drawLB(); lbT = .5; }
   if (mmT <= 0) { drawMini(); mmT = .15; }
+  const boss = mobs.find(m => m.k === 'dragon' && !m.dead);
+  $('bossHealth').hidden = !boss;
+  $('objectiveName').textContent = boss ? 'ドラゴン出現中' : 'ドラゴン襲来まで';
+  $('objectiveStatus').textContent = boss ? (boss.slam && near(boss.slam, me, 350) ? '範囲攻撃に注意' : 'ミニマップの赤い印') : Math.ceil(Math.max(0, bossT)) + ' 秒';
+  if (boss) $('bossHealth').firstElementChild.style.width = clamp(boss.hp / boss.max * 100, 0, 100) + '%';
   const c = CLS[me.cls], mh = maxHp(me), w = weapon(me);
   setCd($('bSkill'), clamp(me.scd / (c.skc * (1 - .12 * (me.ab.cool || 0))), 0, 1), me.scd);
   setCd($('bDash'), clamp(me.dcd / 2.4, 0, 1), me.dcd);
@@ -715,10 +761,10 @@ function hud(dt) {
   if (s === hc) return; hc = s;
   $('nm').textContent = me.name; $('lv').textContent = 'Lv' + me.lv; $('portI').src = PORT_URL[me.cls];
   const hr = clamp(me.hp / mh, 0, 1); $('hpB').style.width = hr * 100 + '%'; $('hpBar').classList.toggle('low', hr < .3);
-  $('hpBar').style.setProperty('--seg', (25 / mh * 100) + '%'); $('hpT').textContent = Math.max(0, Math.ceil(me.hp)) + '/' + mh;
+  $('hpT').textContent = Math.max(0, Math.ceil(me.hp)) + '/' + mh;
   $('xpB').style.width = clamp(me.xp / me.next, 0, 1) * 100 + '%';
   $('wImg').src = WEP_URL[me.cls][me.wt]; $('wSlot').style.setProperty('--rc', TIER[me.wt].c);
-  $('wName').textContent = w.name; $('wName').style.color = TIER[me.wt].c; $('wStar').innerHTML = stars(me.wt); $('wTier').textContent = TIER[me.wt].n + ' ・ 攻撃 ' + Math.round(w.dmg * dmul(me));
+  $('wName').textContent = w.name; $('wName').style.color = TIER[me.wt].c; $('wTier').textContent = TIER[me.wt].n + ' ・ 攻撃 ' + Math.round(w.dmg * dmul(me));
   $('aSlot').classList.toggle('empty', !me.armor); $('aImg').src = me.armor ? ARM_URL[me.armor] : ARM_URL[1]; $('aSlot').style.setProperty('--rc', me.armor ? ARM[me.armor].c : '#3d3456');
   $('aTxt').textContent = me.armor ? '-' + ARM[me.armor].v * 100 + '%' : 'なし';
   $('score').textContent = fmt(me.score); $('kills').textContent = me.kills;
@@ -734,11 +780,11 @@ function setCd(el, f, sec) {
 function drawAbil() { $('abil').innerHTML = Object.entries(me.ab).map(([k, l]) => `<span class="ab" title="${AB[k].n}"><img src="${TILE_URL[k]}" alt="${AB[k].n}"><em>${'■'.repeat(l)}</em></span>`).join(''); hc = ''; }
 function showLvl() {
   curPicks = choices(me); if (!curPicks.length) { pend = 0; $('lvl').hidden = true; return; }
-  $('lvl').innerHTML = `<div class="tag">LEVEL UP!${pend > 1 ? ' ×' + pend : ''}</div><div class="row">` + curPicks.map((k, i) => { const a = AB[k], l = me.ab[k] || 0; return `<button data-i="${i}" class="pf"><span class="key">${i + 1}</span>${l ? `<span class="lvt">Lv${l + 1}</span>` : '<span class="nw">NEW</span>'}<img src="${TILE_URL[k]}" alt=""><b>${a.n}</b><small>${a.d}</small></button>`; }).join('') + '</div>';
+  $('lvl').innerHTML = `<div class="tag">アビリティを選択${pend > 1 ? ' ×' + pend : ''}</div><div class="row">` + curPicks.map((k, i) => { const a = AB[k], l = me.ab[k] || 0; return `<button data-i="${i}" class="pf"><span class="key">${i + 1}</span>${l ? `<span class="lvt">Lv${l + 1}</span>` : '<span class="nw">NEW</span>'}<img src="${TILE_URL[k]}" alt=""><b>${a.n}</b><small>${a.d}</small></button>`; }).join('') + '</div>';
   $('lvl').hidden = false;
 }
 function choose(i) { if (!pend || !curPicks[i] || !me.alive) return; learn(me, curPicks[i]); pend--; drawAbil(); if (pend) showLvl(); else $('lvl').hidden = true; }
-$('lvl').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b) { e.preventDefault(); e.stopPropagation(); choose(+b.dataset.i); } });
+$('lvl').addEventListener('click', e => { const b = e.target.closest('button'); if (b && active()) choose(+b.dataset.i); });
 
 /* ---------- ロビー ---------- */
 let myCls = 'mage';
@@ -751,6 +797,7 @@ function buildClassCards() {
 $('cls2').onclick = e => { const b = e.target.closest('button'); if (!b) return; myCls = b.dataset.k; [...$('cls2').children].forEach(x => x.setAttribute('aria-pressed', x === b)); setHero(); };
 function setHero() {
   const c = CLS[myCls];
+  heroC.style.setProperty('--class-color', c.col);
   $('cRole').textContent = c.role; $('cName').textContent = c.n; $('cDesc').textContent = c.d;
   $('cWeps').innerHTML = WEP_URL[myCls].map((u, i) => `<span style="--rc:${TIER[i].c}"><img src="${u}" alt=""><em>${esc(WB[myCls].names[i])}</em></span>`).join('');
 }
@@ -764,7 +811,7 @@ function drawHero(t) {
   bx.fillStyle = '#ffcf4a'; for (let i = 0; i < 40; i++) { const a = rot + i / 40 * TAU; bx.fillRect(Math.round(cx + Math.cos(a) * 30), Math.round(gy + Math.sin(a) * 30 * .35), 1, 1); }
   for (let i = 0; i < 5; i++) { const a1 = rot + i * TAU * 2 / 5, a2 = rot + (i + 1) * TAU * 2 / 5; pixLine(cx + Math.cos(a1) * 24, gy + Math.sin(a1) * 24 * .35, cx + Math.cos(a2) * 24, gy + Math.sin(a2) * 24 * .35, '#e09a1f'); }
   for (let i = 0; i < 10; i++) { const ph = (t * .4 + i / 10) % 1, a = i * 2.4; bx.globalAlpha = 1 - ph; bx.fillStyle = '#ffe08a'; bx.fillRect(Math.round(cx + Math.cos(a) * 26), Math.round(gy - ph * 40), 1, 1); } bx.globalAlpha = 1;
-  const img = A.chars[myCls].R[(t * 3 | 0) % 4 === 1 ? 0 : 0], bob = Math.round(Math.sin(t * 2.5));
+  const img = A.chars[myCls].R[0], bob = Math.round(Math.sin(t * 2.5));
   bx.fillStyle = 'rgba(0,0,0,.35)'; bx.fillRect(cx - 6, gy - 1, 12, 2);
   const wimg = A.weapons[myCls][(t / 2.5 | 0) % 4];
   bx.drawImage(img, cx - 8, gy - 21 + bob);
@@ -772,17 +819,32 @@ function drawHero(t) {
   bx = save;
 }
 function start() {
+  if ($('menu').hidden || !$('rot').hidden) return;
+  clearInput();
   const name = ($('name').value || '').trim().slice(0, 10) || 'ななし';
   try { localStorage.setItem('magigun', JSON.stringify({name, cls:myCls})); } catch (e) {}
   me.name = name; spawnPlayer(me, myCls); pend = 0; $('lvl').hidden = true; drawAbil(); hc = '';
   cam.x = me.x; cam.y = me.y; playT = 0; $('hint').classList.remove('off');
+  bul = bul.filter(b => b.own !== me);
+  fx = fx.filter(f => f.src !== me);
+  for (let i = 0; i < 5; i++) spawnMob(i === 4 ? 'bat' : 'slime', me);
+  if (!boxesNear(me, 340).length) {
+    for (let i = 0; i < 12; i++) {
+      const a = i * TAU / 12;
+      const x = me.x + Math.cos(a) * 180, y = me.y + Math.sin(a) * 180;
+      if (!freeAt(x, y, 35)) continue;
+      placeBox('crate', x, y, null);
+      break;
+    }
+  }
   $('menu').hidden = true;
+  $('pauseButton').hidden = false;
   msg(CLS[myCls].n + ' 出撃', '箱やタンスから武器の強化を集めよう', 1.8);
 }
 function showDeath() {
   const t = Math.floor(clock - me.born);
   $('deadT').textContent = 'やられた… ' + killedBy + ' に倒された'; $('deadT').hidden = false;
-  $('stats').innerHTML = `<div>順位<b>${myRank || '-'}</b></div><div>スコア<b>${fmt(me.score)}</b></div><div>レベル<b>${me.lv}</b></div><div>キル<b>${me.kills}</b></div><div>生存<b>${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</b></div>`;
+  $('stats').innerHTML = `<div>順位<b>${deathRank || '-'}</b></div><div>スコア<b>${fmt(me.score)}</b></div><div>レベル<b>${me.lv}</b></div><div>キル<b>${me.kills}</b></div><div>生存<b>${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</b></div>`;
   $('stats').hidden = false; $('start').textContent = 'もう一度'; $('menu').hidden = false; $('lvl').hidden = true; pend = 0;
 }
 $('start').onclick = start;
@@ -793,16 +855,18 @@ $('inst').onclick = async () => { if (!deferred) return; deferred.prompt(); awai
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.host)) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 /* ---------- 入力 ---------- */
-const doDash = () => { if (me.alive && me.dcd <= 0) { me.dash = .2; me.dcd = 2.4; } };
-const doSkill = () => { if (me.alive) useSkill(me); };
-for (const [id, fn] of [['bDash', doDash], ['bSkill', doSkill]]) { const el = $(id); el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); el.classList.add('press'); fn(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, () => el.classList.remove('press')); }
+const active = () => me.alive && $('menu').hidden && $('pause').hidden && $('rot').hidden;
+const doDash = () => { if (active() && me.dcd <= 0) { me.dash = .2; me.dcd = 2.4; } };
+const doSkill = () => { if (active()) useSkill(me); };
+for (const [id, fn] of [['bDash', doDash], ['bSkill', doSkill]]) { const el = $(id); el.addEventListener('click', e => { if (e.detail === 0) fn(); }); el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); el.classList.add('press'); fn(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, () => el.classList.remove('press')); }
 cv.addEventListener('pointerdown', e => {
+  if (!active()) return;
   const p = {x:e.clientX, y:e.clientY};
-  if (e.pointerType === 'mouse') { mouse = p; if (e.button === 2) doSkill(); else { inp.fire = true; inp.auto = false; } return; }
+  if (e.pointerType === 'mouse') { mouse = p; if (e.button === 2) doSkill(); else if (e.button === 0) { inp.fire = true; inp.tap = true; inp.auto = false; } return; }
   e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-  const L = p.x < VW / 2; if (L && Object.values(sticks).some(s => s.side === 'L')) return;
+  const L = p.x < VW / 2; if (Object.values(sticks).some(s => s.side === (L ? 'L' : 'R'))) return;
   sticks[e.pointerId] = {side:L ? 'L' : 'R', ox:p.x, oy:p.y, dx:0, dy:0};
-  if (!L) { inp.fire = true; inp.auto = true; }
+  if (!L) { mouse = null; inp.fire = true; inp.auto = true; inp.tap = true; }
 });
 cv.addEventListener('pointermove', e => {
   const p = {x:e.clientX, y:e.clientY}; if (e.pointerType === 'mouse') { mouse = p; return; }
@@ -811,28 +875,50 @@ cv.addEventListener('pointermove', e => {
   if (s.side === 'L') { inp.mx = dx / M; inp.my = dy / M; } else if (l > 14) { inp.auto = false; inp.ax = dx; inp.ay = dy / K; }
 });
 const up = e => { if (e.pointerType === 'mouse') { if (e.button !== 2) inp.fire = false; return; } const s = sticks[e.pointerId]; if (!s) return; if (s.side === 'L') { inp.mx = inp.my = 0; } else { inp.fire = false; inp.ax = inp.ay = 0; } delete sticks[e.pointerId]; };
-cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+addEventListener('pointerup', up); addEventListener('pointercancel', up);
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('pauseButton').hidden && !e.repeat) { setPaused($('pause').hidden); return; }
   if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') start(); return; }
+  if (e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
+  if (!$('menu').hidden && e.key === 'Enter') start();
+  if (!active()) return;
   const k = e.key.toLowerCase(); if ('wasd'.includes(k) && k.length === 1) keys[k] = 1;
   if (k === ' ') { e.preventDefault(); doDash(); } if (k === 'q' || k === 'e' || k === 'shift') doSkill();
   if ('123'.includes(k) && k.length === 1) choose(+k - 1);
-  if (k === 'enter' && !$('menu').hidden) start();
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = 0; inp.fire = false; });
+function clearInput() {
+  for (const k in keys) keys[k] = 0;
+  for (const id in sticks) delete sticks[id];
+  Object.assign(inp, {fire:false, tap:false, auto:false, mx:0, my:0, ax:0, ay:0});
+}
+function setPaused(paused) {
+  clearInput();
+  $('pause').hidden = !paused;
+  $(paused ? 'resume' : 'pauseButton').focus();
+  if (!paused) $('pauseButton').blur();
+}
+$('pauseButton').onclick = () => setPaused(true);
+$('resume').onclick = () => setPaused(false);
+addEventListener('blur', clearInput);
 
 /* ---------- ループ ---------- */
 let last = 0, playT = 0;
 function loop(t) {
   const dt = Math.min(.033, (t - last) / 1000 || 0); last = t;
-  update(dt); draw(); hud(dt);
+  if ($('menu').hidden && $('pause').hidden && $('rot').hidden) {
+    update(dt);
+    draw();
+    hud(dt);
+  }
   if (!$('menu').hidden) drawHero(t / 1000);
   else if (me.alive) { playT += dt; if (playT > 9) $('hint').classList.add('off'); }
   requestAnimationFrame(loop);
 }
 reset();
 buildClassCards();
+draw();
+hud(0);
 requestAnimationFrame(t => { last = t; loop(t); });
 })();

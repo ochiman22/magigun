@@ -1,6 +1,6 @@
 // オフラインでも遊べるようにゲーム本体をキャッシュする
-const CACHE = 'magigun-v4';
-const FILES = ['./', './index.html', './game.js', './sprites.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'magigun-v5';
+const FILES = ['./', './index.html', './game.js', './ui.css', './sprites.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
