@@ -107,7 +107,7 @@
     }
   }
   async function api(path,payload,signal=AbortSignal.timeout(4500)){
-    const reply=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(payload),signal});
+    const reply=await fetch('./api/'+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(payload),signal});
     const result=await reply.json();
     if(!reply.ok)throw Error(result.error||'接続エラー');
     return result;
@@ -118,7 +118,7 @@
     token=v.token;write('magigun-v2-token',token);profile=v.profile;mode='online';wallet();
   }
   if(location.protocol!=='file:'){
-    fetch('/api/status',{signal:AbortSignal.timeout(3000)}).then(r=>r.json()).then(v=>{
+    fetch('./api/status',{signal:AbortSignal.timeout(3000)}).then(r=>r.json()).then(v=>{
       if(v.limit!==100)return;
       server=true;put('status','ワールド '+v.online+' / '+v.limit);
       $('online').disabled=false;$('connectLobby').hidden=false;
